@@ -1,21 +1,32 @@
-# GalaxyOS
+# GalaxyOS — Space Explorer
 
-A separate Android launcher project exploring a solar-system interface: folders as planets, nested folders as moons, and a central home hub.
+GalaxyOS is now an astronomy and space-exploration app, not a launcher theme or wallpaper.
 
-The first milestone is a native Kotlin + Jetpack Compose prototype. This project is independent from UnixLiteLauncher.
+## Product direction
+- Immersive, dark space navigation with searchable celestial objects.
+- Solar System exploration and object information.
+- Time Machine controls for historical and future-date orbital visualization.
+- Source-backed scientific data, satellite tracking and deep-space catalogues as subsequent milestones.
+
+## Scientific integrity
+The current screen is an **illustrative orbital prototype**. Planet sizes, distances and orbital phases are not scale-accurate or live positions. The timeline animates a simplified periodic model; it is not connected to live ephemerides yet.
+
+Planned authoritative integrations:
+- NASA/JPL Horizons: https://ssd-api.jpl.nasa.gov/doc/horizons.html
+- NASA APIs: https://api.nasa.gov/
+- ISRO: https://www.isro.gov.in/
+- ESA Gaia Archive: https://gea.esac.esa.int/archive/
+
+Live satellite positions will use a maintained orbital data source with timestamps. Distant galaxies and stars will use catalogue observations and measured proper motions where available, not fictitious real-time movement.
 
 ## Build
+The GitHub Actions workflow builds a debug APK on pushes to main, pull requests, or manual dispatch.
+With JDK 17 and Android SDK 35: `gradle --no-daemon :app:assembleDebug`.
+APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-The repository includes a GitHub Actions workflow that builds a debug APK on pushes to `main`, pull requests, or manual workflow dispatch.
-
-To build locally with JDK 17 and Android SDK 35 installed:
-
-```bash
-gradle --no-daemon :app:assembleDebug
-```
-
-The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Current scope
-
-This is an early visual prototype. Real installed-app discovery, persistent user-created folders, drag-and-drop, customization, accessibility review, and physical-device testing remain future milestones.
+## Milestones
+1. Interactive Solar System and time controls (current prototype).
+2. JPL Horizons-backed positions, object detail and date/time queries.
+3. Satellite tracker with source timestamps and orbital freshness.
+4. Star, nebula, exoplanet and galaxy catalogues.
+5. Deep-space navigation, education and observation layers.
