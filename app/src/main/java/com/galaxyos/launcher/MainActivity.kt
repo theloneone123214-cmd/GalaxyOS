@@ -3,164 +3,82 @@ package com.galaxyos.launcher
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.delay
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.math.cos
 import kotlin.math.sin
 
-private data class Planet(val name: String, val color: Color, val size: Float, val orbit: Float, val speed: Float, val moons: List<String>, val ringed: Boolean = false)
+private data class World(val name:String,val kind:String,val orbit:Float,val period:Double,val phase:Double,val tint:Color,val facts:String)
+private val worlds=listOf(
+ World("Mercury","Planet",.39f,87.969,252.3,Color(0xFFAAA49B),"Smallest planet; heavily cratered and closest to the Sun."),
+ World("Venus","Planet",.72f,224.701,181.9,Color(0xFFE6B875),"Dense carbon-dioxide atmosphere and an extreme greenhouse effect."),
+ World("Earth","Planet",1f,365.256,100.5,Color(0xFF4D9DFF),"Our home world, with liquid-water oceans and known life."),
+ World("Mars","Planet",1.524f,686.98,355.4,Color(0xFFD97858),"The red planet; home to giant volcanoes and ancient river landscapes."),
+ World("Jupiter","Planet",5.203f,4332.59,34.4,Color(0xFFD6AC83),"The largest planet, with a powerful magnetosphere and many moons."),
+ World("Saturn","Planet",9.537f,10759.2,50.1,Color(0xFFE4D09A),"A gas giant famous for its extensive rings."),
+ World("Uranus","Planet",19.19f,30688.5,314.1,Color(0xFF83D7D8),"An ice giant that rotates on its side."),
+ World("Neptune","Planet",30.07f,60182.0,304.3,Color(0xFF557BEA),"A distant ice giant with supersonic winds."),
+ World("Pluto","Dwarf planet",39.48f,90560.0,238.9,Color(0xFFC7A58B),"A complex icy world in the Kuiper Belt.")
+)
+class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent{GalaxyExplorer()}}}
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent { GalaxyHome() }
+@Composable private fun GalaxyExplorer(){
+ val today= remember{LocalDate.now()}
+ var offset by remember{mutableFloatStateOf(0f)}
+ var playing by remember{mutableStateOf(false)}
+ var speed by remember{mutableFloatStateOf(30f)}
+ var query by remember{mutableStateOf("")}
+ var selected by remember{mutableStateOf<World?>(null)}
+ var zoom by remember{mutableFloatStateOf(1f)}
+ val date=remember(offset,today){today.plusDays(offset.toLong())}
+ val label=remember(date){date.format(DateTimeFormatter.ofPattern("d MMM yyyy"))}
+ val filtered=worlds.filter{it.name.contains(query,true)}
+ LaunchedEffect(playing,speed){while(playing){delay(100);offset=(offset+speed).coerceIn(-36525f,36525f);if(kotlin.math.abs(offset)>=36525f)playing=false}}
+ MaterialTheme(colorScheme=darkColorScheme(background=Color(0xFF050817),surface=Color(0xFF101A30),primary=Color(0xFF7BC8FF),onBackground=Color.White,onSurface=Color.White)){
+  Column(Modifier.fillMaxSize().background(Color(0xFF050817))){
+   Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically){
+    Column(Modifier.weight(1f)){Text("GALAXYOS",fontSize=22.sp,fontWeight=FontWeight.Black,letterSpacing=4.sp);Text("SPACE • TIME • DISCOVERY",color=Color(0xFF91A4C8),fontSize=10.sp,letterSpacing=2.sp)}
+    TextButton(onClick={selected=null;query=""}){Text("UNIVERSE")}
+   }
+   OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp),singleLine=true,placeholder={Text("Find a planet or celestial object…")},shape=RoundedCornerShape(18.dp))
+   Box(Modifier.weight(1f).fillMaxWidth()){
+    Canvas(Modifier.fillMaxSize().pointerInput(Unit){detectTransformGestures{_,_,scale,_->zoom=(zoom*scale).coerceIn(.65f,2.5f)}}){
+     val c=Offset(size.width*.5f,size.height*.47f);val unit=minOf(size.width,size.height)*.0125f*zoom
+     repeat(180){i->val x=(i*173%size.width.toInt()).toFloat();val y=(i*293%size.height.toInt()).toFloat();drawCircle(Color.White.copy(alpha=if(i%13==0).8f else .25f),if(i%13==0)1.7f else .7f,Offset(x,y))}
+     worlds.forEach{w->val r=w.orbit*unit*1.12f;drawOval(Color(0x444F719F),Offset(c.x-r,c.y-r*.57f),androidx.compose.ui.geometry.Size(r*2,r*1.14f),style=Stroke(1.dp.toPx()))}
+     val sun=unit*2.7f;drawCircle(Color(0x33FF9B37),sun*2.4f,c);drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6B8),Color(0xFFFFB83F),Color(0xFFE86B24)),c,sun),sun,c)
+     worlds.forEach{w->val a=Math.toRadians(w.phase)+2.0*Math.PI*offset.toDouble()/w.period;val r=w.orbit*unit*1.12f;val p=Offset(c.x+cos(a).toFloat()*r,c.y+sin(a).toFloat()*r*.57f);val pr=if(w.orbit<2)4.5f else 5.5f;drawCircle(w.tint.copy(alpha=.22f),pr*2.2f*zoom,p);drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha=.8f),w.tint,w.tint.copy(alpha=.55f)),p,pr*1.3f*zoom),pr*zoom,p)}
     }
-}
-
-@Composable
-private fun GalaxyHome() {
-    val planets = remember {
-        listOf(
-            Planet("Mercury", Color(0xFF9B9690), 5f, .105f, 1.00f, listOf("Caloris Basin")),
-            Planet("Venus", Color(0xFFE6B879), 8f, .155f, .72f, listOf("Cloud Deck")),
-            Planet("Earth", Color(0xFF398BE8), 9f, .210f, .52f, listOf("Moon")),
-            Planet("Mars", Color(0xFFC96D4B), 7f, .265f, .39f, listOf("Phobos", "Deimos")),
-            Planet("Jupiter", Color(0xFFD6A477), 19f, .345f, .21f, listOf("Io", "Europa", "Ganymede", "Callisto")),
-            Planet("Saturn", Color(0xFFE6D09A), 16f, .425f, .15f, listOf("Titan", "Enceladus"), true),
-            Planet("Uranus", Color(0xFF83D5D8), 12f, .505f, .105f, listOf("Titania", "Oberon"), true),
-            Planet("Neptune", Color(0xFF4169D8), 12f, .585f, .075f, listOf("Triton"))
-        )
-    }
-    var selected by remember { mutableStateOf<Planet?>(null) }
-    var selectedMoon by remember { mutableStateOf<String?>(null) }
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var pan by remember { mutableStateOf(Offset.Zero) }
-    var showAbout by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val transition = rememberInfiniteTransition(label = "planet-orbits")
-    val orbitPhase by transition.animateFloat(0f, (Math.PI * 2).toFloat(), infiniteRepeatable(tween(120000, easing = LinearEasing), RepeatMode.Restart), label = "orbit")
-    BackHandler(enabled = selectedMoon != null || selected != null) {
-        if (selectedMoon != null) selectedMoon = null else selected = null
-    }
-
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF05091A), Color(0xFF01030A))))) {
-        Canvas(
-            Modifier.fillMaxSize()
-                .pointerInput(Unit) {
-                    detectTransformGestures { _, delta, scale, _ ->
-                        zoom = (zoom * scale).coerceIn(.65f, 2.2f)
-                        pan += delta
-                    }
-                }
-                .pointerInput(zoom, pan, orbitPhase, selected) {
-                    detectTapGestures { tap ->
-                        if (selected == null) {
-                            val center = Offset(size.width / 2f + pan.x, size.height * .48f + pan.y)
-                            val orbitScale = minOf(size.width, size.height) * zoom
-                            planets.forEachIndexed { index, planet ->
-                                val angle = orbitPhase * planet.speed + index * .74f
-                                val point = Offset(center.x + cos(angle) * orbitScale * planet.orbit, center.y + sin(angle) * orbitScale * planet.orbit * .72f)
-                                if ((tap - point).getDistance() < with(density) { (planet.size + 16f).dp.toPx() }) selected = planet
-                            }
-                        }
-                    }
-                }
-        ) {
-            val center = Offset(size.width / 2f + pan.x, size.height * .48f + pan.y)
-            val scale = minOf(size.width, size.height) * zoom
-            repeat(150) { i ->
-                val x = (i * 193 % size.width.toInt()).toFloat()
-                val y = (i * 317 % size.height.toInt()).toFloat()
-                drawCircle(Color.White.copy(alpha = if (i % 9 == 0) .8f else .25f), if (i % 11 == 0) 1.8.dp.toPx() else .8.dp.toPx(), Offset(x, y))
-            }
-            planets.forEach { planet ->
-                val rx = scale * planet.orbit
-                val ry = rx * .72f
-                drawOval(Color(0x334E668F), topLeft = Offset(center.x-rx, center.y-ry), size = Size(rx*2, ry*2), style = Stroke(1.dp.toPx()))
-            }
-            val sunR = 27.dp.toPx()
-            drawCircle(Color(0x22FF8C32), sunR * 3.4f, center)
-            drawCircle(Color(0x44FFB33D), sunR * 2.25f, center)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4B0), Color(0xFFFFC247), Color(0xFFE96A22)), center, sunR), sunR, center)
-            planets.forEachIndexed { index, planet ->
-                val angle = orbitPhase * planet.speed + index * .74f
-                val point = Offset(center.x + cos(angle) * scale * planet.orbit, center.y + sin(angle) * scale * planet.orbit * .72f)
-                val r = planet.size.dp.toPx() * zoom.coerceAtMost(1.5f)
-                if (planet.ringed) rotate(-18f, point) {
-                    drawOval(Color(0x99D9C49A), Offset(point.x-r*1.8f, point.y-r*.45f), Size(r*3.6f, r*.9f), style = Stroke(width = r*.24f))
-                }
-                drawCircle(planet.color.copy(alpha = .18f), r*1.8f, point)
-                drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha=.8f), planet.color, planet.color.copy(alpha=.55f)), point, r*1.35f), r, point)
-                if (planet.name == "Earth") {
-                    drawCircle(Color(0xFF6CCB83), r*.30f, point + Offset(r*.22f, -r*.10f))
-                    drawCircle(Color(0xFF6CCB83), r*.18f, point + Offset(-r*.30f, r*.20f))
-                }
-            }
-        }
-
-        Column(Modifier.align(Alignment.TopCenter).padding(top = 38.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("SOLAR SYSTEM", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-            Text(if (selectedMoon != null) selectedMoon!! else selected?.name ?: "Explore the planets", color = Color(0xFF9EACCE), fontSize = 12.sp)
-        }
-
-        if (selected == null) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("TAP A PLANET  •  PINCH TO ZOOM  •  DRAG TO PAN", color = Color(0xFF8998B8), fontSize = 9.sp, letterSpacing = 1.sp)
-                Spacer(Modifier.height(9.dp))
-                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(planets) { planet ->
-                        TextButton(onClick = { selected = planet }, colors = ButtonDefaults.textButtonColors(contentColor = planet.color), modifier = Modifier.background(Color(0xCC111A30), RoundedCornerShape(18.dp))) {
-                            Text(planet.name, fontSize = 10.sp)
-                        }
-                    }
-                }
-            }
-        } else if (selectedMoon == null) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(18.dp).background(Color(0xF0101A30), RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(selected!!.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("Explore this planet's moons and collections.", color = Color(0xFF9EACCE), fontSize = 12.sp)
-                selected!!.moons.forEach { moon -> TextButton(onClick = { selectedMoon = moon }, modifier = Modifier.fillMaxWidth()) { Text("◉   $moon", color = Color(0xFFD7E2FF)) } }
-                TextButton(onClick = { selected = null }) { Text("← Back to solar system") }
-            }
-        } else {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(18.dp).background(Color(0xF0101A30), RoundedCornerShape(22.dp)).padding(16.dp)) {
-                Text(selectedMoon!!, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("Nested collections will become real folders in a future milestone.", color = Color(0xFFB8C5E3), fontSize = 13.sp)
-                TextButton(onClick = { selectedMoon = null }) { Text("← Back to " + selected!!.name) }
-            }
-        }
-
-        TextButton(onClick = { showAbout = true }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 25.dp, end = 10.dp)) { Text("⋮", color = Color.White, fontSize = 24.sp) }
-        if (showAbout) AlertDialog(onDismissRequest = { showAbout = false }, title = { Text("GalaxyOS · Solar System") },
-            text = { Text("Eight animated planets orbit the Sun. Planet sizes, distances and orbital speeds are stylized for a phone display, not to astronomical scale. Pinch to zoom and drag to pan.") },
-            confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Got it") } })
-    }
+    Text("Illustrative orbital model • not live ephemeris data",Modifier.align(Alignment.TopCenter).padding(top=8.dp),color=Color(0xFF8192B3),fontSize=9.sp)
+    if(selected==null){LazyColumn(Modifier.align(Alignment.BottomStart).fillMaxWidth().heightIn(max=180.dp).padding(horizontal=14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){items(filtered){w->Row(Modifier.fillMaxWidth().background(Color(0xE6101A30),RoundedCornerShape(14.dp)).clickable{selected=w}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(12.dp).background(w.tint,RoundedCornerShape(50)));Spacer(Modifier.width(10.dp));Text(w.name,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f));Text(w.kind.uppercase(),color=Color(0xFF91A4C8),fontSize=9.sp)}}}}
+    else{Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(14.dp).background(Color(0xF0101A30),RoundedCornerShape(20.dp)).padding(16.dp)){Text(selected!!.name,fontSize=21.sp,fontWeight=FontWeight.Bold);Text(selected!!.kind,color=selected!!.tint,fontSize=11.sp);Spacer(Modifier.height(6.dp));Text(selected!!.facts,color=Color(0xFFC0CDE5),fontSize=13.sp);TextButton(onClick={selected=null}){Text("BACK TO SYSTEM")}}}
+   }
+   Column(Modifier.fillMaxWidth().background(Color(0xFF0B1325)).padding(horizontal=18.dp,vertical=10.dp)){
+    Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("TIME MACHINE",color=Color(0xFF91A4C8),fontSize=10.sp,letterSpacing=2.sp);Text(label,fontSize=19.sp,fontWeight=FontWeight.Bold)};FilledTonalButton(onClick={playing=!playing}){Text(if(playing)"PAUSE" else "PLAY")}}
+    Slider(value=offset,onValueChange={offset=it;playing=false},valueRange=-36525f..36525f)
+    Row(verticalAlignment=Alignment.CenterVertically){Text("−100 YEARS",fontSize=9.sp,color=Color(0xFF8192B3));Spacer(Modifier.weight(1f));TextButton(onClick={offset=0f;playing=false}){Text("TODAY")};Spacer(Modifier.weight(1f));Text("+100 YEARS",fontSize=9.sp,color=Color(0xFF8192B3))}
+    Row(verticalAlignment=Alignment.CenterVertically){Text("SPEED",fontSize=9.sp,color=Color(0xFF91A4C8));Slider(speed,{speed=it},Modifier.weight(1f),valueRange=1f..365f);Text("\${speed.toInt()} d/s",fontSize=10.sp)}
+   }
+  }
+ }
 }
