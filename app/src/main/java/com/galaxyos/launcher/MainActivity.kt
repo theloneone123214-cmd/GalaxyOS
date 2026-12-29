@@ -6,18 +6,28 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,7 +36,10 @@ import androidx.compose.ui.platform.LocalDensity
 import kotlin.math.cos
 import kotlin.math.sin
 
-private data class Planet(val name: String, val color: Color, val moons: List<String>)
+private data class Planet(
+    val name: String, val color: Color, val size: Float, val orbit: Float,
+    val speed: Float, val moons: List<String>, val ringed: Boolean = false
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,10 +52,14 @@ class MainActivity : ComponentActivity() {
 private fun GalaxyHome() {
     val planets = remember {
         listOf(
-            Planet("Personal", Color(0xFF5DADE2), listOf("Photos", "Notes", "Documents")),
-            Planet("Work", Color(0xFFE6A23C), listOf("Projects", "Reports")),
-            Planet("Learning", Color(0xFF9B7EDE), listOf("Books", "Courses")),
-            Planet("Media", Color(0xFFE879A8), listOf("Music", "Videos"))
+            Planet("Mercury", Color(0xFF9B9690), 5f, .105f, 1.00f, listOf("Caloris Basin")),
+            Planet("Venus", Color(0xFFE6B879), 8f, .155f, .72f, listOf("Cloud Deck")),
+            Planet("Earth", Color(0xFF398BE8), 9f, .210f, .52f, listOf("Moon")),
+            Planet("Mars", Color(0xFFC96D4B), 7f, .265f, .39f, listOf("Phobos", "Deimos")),
+            Planet("Jupiter", Color(0xFFD6A477), 19f, .345f, .21f, listOf("Io", "Europa", "Ganymede", "Callisto")),
+            Planet("Saturn", Color(0xFFE6D09A), 16f, .425f, .15f, listOf("Titan", "Enceladus"), true),
+            Planet("Uranus", Color(0xFF83D5D8), 12f, .505f, .105f, listOf("Titania", "Oberon"), true),
+            Planet("Neptune", Color(0xFF4169D8), 12f, .585f, .075f, listOf("Triton"))
         )
     }
     var selected by remember { mutableStateOf<Planet?>(null) }
@@ -51,110 +68,121 @@ private fun GalaxyHome() {
     var pan by remember { mutableStateOf(Offset.Zero) }
     var showAbout by remember { mutableStateOf(false) }
     val density = LocalDensity.current
+    val transition = rememberInfiniteTransition(label = "planet-orbits")
+    val orbitPhase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
+        infiniteRepeatable(tween(120000, easing = LinearEasing), RepeatMode.Restart), label = "orbit")
     BackHandler(enabled = selectedMoon != null || selected != null) {
         if (selectedMoon != null) selectedMoon = null else selected = null
     }
 
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF080D20), Color(0xFF02040B))))) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF05091A), Color(0xFF01030A))))) {
         Canvas(
             Modifier.fillMaxSize()
-                .pointerInput(zoom, pan, selected) {
+                .pointerInput(Unit) {
                     detectTransformGestures { _, delta, scale, _ ->
-                        zoom = (zoom * scale).coerceIn(0.65f, 1.8f)
+                        zoom = (zoom * scale).coerceIn(.65f, 2.2f)
                         pan += delta
                     }
                 }
-                .pointerInput(Unit) {
-                    detectDragGestures { change, drag ->
-                        change.consume()
-                        pan += drag
-                    }
-                }
-                .pointerInput(zoom, pan, selected) {
+                .pointerInput(zoom, pan, orbitPhase, selected) {
                     detectTapGestures { tap ->
                         if (selected == null) {
-                            val center = Offset(size.width / 2 + pan.x, size.height / 2 + pan.y)
-                            val baseRadius = with(density) { 125.dp.toPx() }
-                            val extraRadius = with(density) { 48.dp.toPx() }
-                            planets.forEachIndexed { index, planet ->
-                                val angle = index * (Math.PI / 2.0) - Math.PI / 2.0
-                                val radius = (baseRadius + (index % 2) * extraRadius) * zoom
-                                val point = Offset(center.x + cos(angle).toFloat() * radius, center.y + sin(angle).toFloat() * radius)
-                                if ((tap - point).getDistance() < with(density) { 38.dp.toPx() } * zoom) selected = planet
+                            val center = Offset(size.width / 2f + pan.x, size.height * .48f + pan.y)
+                            val orbitScale = size.minDimension * zoom
+                            planets.forEach { planet ->
+                                val angle = orbitPhase * planet.speed + planets.indexOf(planet) * .74f
+                                val point = Offset(
+                                    center.x + cos(angle) * orbitScale * planet.orbit,
+                                    center.y + sin(angle) * orbitScale * planet.orbit * .72f
+                                )
+                                if ((tap - point).getDistance() < with(density) { (planet.size + 16f).dp.toPx() }) selected = planet
                             }
                         }
                     }
                 }
         ) {
-            val center = Offset(size.width / 2 + pan.x, size.height / 2 + pan.y)
-            for (i in 1..4) drawCircle(
-                Color(0x334B6B9B), i * 62.dp.toPx() * zoom, center,
-                style = Stroke(width = 1.dp.toPx())
-            )
-            val starRadius = 25.dp.toPx() * zoom
-            drawCircle(Color(0xFFFFC857), starRadius * 1.8f, center)
-            drawCircle(Color(0xFFFFE7A0), starRadius, center)
-            planets.forEachIndexed { index, planet ->
-                val angle = index * (Math.PI / 2.0) - Math.PI / 2.0
-                val radius = (125.dp.toPx() + (index % 2) * 48.dp.toPx()) * zoom
-                val point = Offset(center.x + cos(angle).toFloat() * radius, center.y + sin(angle).toFloat() * radius)
-                drawCircle(planet.color.copy(alpha = .22f), 29.dp.toPx() * zoom, point)
-                drawCircle(planet.color, 18.dp.toPx() * zoom, point)
-                drawCircle(Color.White.copy(alpha = .65f), 4.dp.toPx() * zoom, point + Offset(-5f, -6f))
+            val center = Offset(size.width / 2f + pan.x, size.height * .48f + pan.y)
+            val scale = size.minDimension * zoom
+            // Deep-space star field
+            repeat(150) { i ->
+                val x = (i * 193 % size.width.toInt()).toFloat()
+                val y = (i * 317 % size.height.toInt()).toFloat()
+                drawCircle(Color.White.copy(alpha = if (i % 9 == 0) .8f else .25f), if (i % 11 == 0) 1.8.dp.toPx() else .8.dp.toPx(), Offset(x, y))
             }
-            repeat(90) { i ->
-                val x = (i * 97 % size.width.toInt()).toFloat()
-                val y = (i * 173 % size.height.toInt()).toFloat()
-                drawCircle(Color.White.copy(alpha = if (i % 4 == 0) .65f else .22f), if (i % 7 == 0) 2.dp.toPx() else 1.dp.toPx(), Offset(x, y))
+            // Orbit tracks
+            planets.forEach { planet ->
+                val rx = scale * planet.orbit
+                val ry = rx * .72f
+                drawOval(Color(0x334E668F), topLeft = Offset(center.x-rx, center.y-ry), size = Size(rx*2, ry*2), style = Stroke(1.dp.toPx()))
+            }
+            // Sun glow and layered photosphere
+            val sunR = 27.dp.toPx()
+            drawCircle(Color(0x22FF8C32), sunR * 3.4f, center)
+            drawCircle(Color(0x44FFB33D), sunR * 2.25f, center)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4B0), Color(0xFFFFC247), Color(0xFFE96A22)), center, sunR), sunR, center)
+            // Orbiting planets, individually shaded
+            planets.forEach { planet ->
+                val angle = orbitPhase * planet.speed + planets.indexOf(planet) * .74f
+                val point = Offset(center.x + cos(angle) * scale * planet.orbit, center.y + sin(angle) * scale * planet.orbit * .72f)
+                val r = planet.size.dp.toPx() * zoom.coerceAtMost(1.5f)
+                if (planet.ringed) {
+                    rotate(-18f, point) {
+                        drawOval(Color(0x99D9C49A), Offset(point.x-r*1.8f, point.y-r*.45f), Size(r*3.6f, r*.9f), style = Stroke(width = r*.24f))
+                    }
+                }
+                drawCircle(planet.color.copy(alpha = .18f), r*1.8f, point)
+                drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha=.8f), planet.color, planet.color.copy(alpha=.55f)), point, r*1.35f), r, point)
+                if (planet.name == "Earth") {
+                    drawCircle(Color(0xFF6CCB83), r*.30f, point + Offset(r*.22f, -r*.10f))
+                    drawCircle(Color(0xFF6CCB83), r*.18f, point + Offset(-r*.30f, r*.20f))
+                }
             }
         }
 
-        Column(Modifier.align(Alignment.TopCenter).padding(top = 42.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("GALAXY OS", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
-            val subtitle = when {
-                selectedMoon != null -> "Inside " + selectedMoon
-                selected != null -> "Inside " + selected!!.name
-                else -> "Your space. Your universe."
-            }
-            Text(subtitle, color = Color(0xFF9EACCE), fontSize = 12.sp)
+        Column(Modifier.align(Alignment.TopCenter).padding(top = 38.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("SOLAR SYSTEM", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+            Text(if (selectedMoon != null) selectedMoon!! else selected?.name ?: "Explore the planets", color = Color(0xFF9EACCE), fontSize = 12.sp)
         }
 
         if (selected == null) {
-            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 18.dp, vertical = 28.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                planets.forEach { planet ->
-                    Button(onClick = { selected = planet }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xCC18233D)), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp), modifier = Modifier.weight(1f)) {
-                        Text(planet.name, fontSize = 11.sp, maxLines = 1)
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("TAP A PLANET  •  PINCH TO ZOOM  •  DRAG TO PAN", color = Color(0xFF8998B8), fontSize = 9.sp, letterSpacing = 1.sp)
+                Spacer(Modifier.height(9.dp))
+                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(planets) { planet ->
+                        TextButton(onClick = { selected = planet }, colors = ButtonDefaults.textButtonColors(contentColor = planet.color),
+                            modifier = Modifier.background(Color(0xCC111A30), RoundedCornerShape(18.dp))) {
+                            Text(planet.name, fontSize = 10.sp)
+                        }
                     }
                 }
             }
-            Text("Tap a planet to explore  •  Pinch to zoom", color = Color(0xFF71809F), fontSize = 11.sp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
         } else if (selectedMoon == null) {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(22.dp).background(Color(0xEE101A30), MaterialTheme.shapes.large).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(18.dp)
+                .background(Color(0xF0101A30), RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(selected!!.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("Choose a moon to enter this collection.", color = Color(0xFF9EACCE), fontSize = 12.sp)
+                Text("Explore this planet's moons and collections.", color = Color(0xFF9EACCE), fontSize = 12.sp)
                 selected!!.moons.forEach { moon ->
                     TextButton(onClick = { selectedMoon = moon }, modifier = Modifier.fillMaxWidth()) {
                         Text("◉   $moon", color = Color(0xFFD7E2FF))
                     }
                 }
-                TextButton(onClick = { selected = null }) { Text("← Back to universe") }
+                TextButton(onClick = { selected = null }) { Text("← Back to solar system") }
             }
         } else {
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(22.dp).background(Color(0xEE101A30), MaterialTheme.shapes.large).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(18.dp)
+                .background(Color(0xF0101A30), RoundedCornerShape(22.dp)).padding(16.dp)) {
                 Text(selectedMoon!!, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("This moon is ready to become a real folder. File and app linking is the next development milestone.", color = Color(0xFFB8C5E3), fontSize = 13.sp)
+                Text("Nested collections will become real folders in a future milestone.", color = Color(0xFFB8C5E3), fontSize = 13.sp)
                 TextButton(onClick = { selectedMoon = null }) { Text("← Back to " + selected!!.name) }
             }
         }
 
-        TextButton(onClick = { showAbout = true }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 12.dp)) {
+        TextButton(onClick = { showAbout = true }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 25.dp, end = 10.dp)) {
             Text("⋮", color = Color.White, fontSize = 24.sp)
         }
-        if (showAbout) AlertDialog(
-            onDismissRequest = { showAbout = false },
-            title = { Text("GalaxyOS prototype") },
-            text = { Text("Planets and moons are now directly tappable. Pinch to zoom and drag to pan. Real installed-app discovery, persistent folders, drag-and-drop and customization are planned next.") },
-            confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Got it") } }
-        )
+        if (showAbout) AlertDialog(onDismissRequest = { showAbout = false }, title = { Text("GalaxyOS · Solar System") },
+            text = { Text("Eight animated planets orbit the Sun. Planet sizes, distances and orbital speeds are stylized for a phone display, not to astronomical scale. Pinch to zoom and drag to pan.") },
+            confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Got it") } })
     }
 }
