@@ -12,7 +12,7 @@ const UniverseCanvas = dynamic(() => import("@/components/UniverseCanvas"), {
 });
 
 export default function ExperiencePage() {
- const [selectedId,setSelectedId]=useState("sun");
+ const [viewLevel,setViewLevel]=useState<"universe"|"galaxy"|"solar-system">("universe");\n const [selectedId,setSelectedId]=useState("sun");
  const [speed,setSpeed]=useState(1);
  const [paused,setPaused]=useState(false);
  const [panelOpen,setPanelOpen]=useState(true);
@@ -23,34 +23,34 @@ export default function ExperiencePage() {
  const selected=useMemo(()=>BODIES.find(body=>body.id===parentId)??BODIES[0],[parentId]);
  const selectedMoon=selected.moons?.find(moon=>selectedId.endsWith(`:${moon.name}`));
  const matches=BODIES.filter(body=>body.name.toLowerCase().includes(search.toLowerCase()));
- const goBack=()=>{if(selectedId.includes(":"))setSelectedId(parentId);else if(selectedId!=="sun")setSelectedId("sun");else window.location.href="/";};
+ const goBack=()=>{if(selectedId.includes(":"))setSelectedId(parentId);else if(viewLevel==="solar-system"){setViewLevel("galaxy");setSelectedId("sun");}else if(viewLevel==="galaxy")setViewLevel("universe");else window.location.href="/";};
  return <main className="immersive-shell">
-  <div className="universe-viewport"><UniverseCanvas selectedId={selectedId} onSelect={id=>{setSelectedId(id);setPanelOpen(true);}} speed={paused?0:speed}/></div>
+  <div className="universe-viewport"><UniverseCanvas selectedId={selectedId} onSelect={id=>{setSelectedId(id);setPanelOpen(true);}} speed={paused?0:speed} viewLevel={viewLevel} onSelectView={level=>{setViewLevel(level);setPanelOpen(true);setSelectedId("sun");}}/></div>
   <header className="immersive-topbar">
    <Link href="/" className="immersive-brand"><span className="brand-orbit">◉</span><span>ORBITATLAS<small>THE LIVING UNIVERSE</small></span></Link>
-   <div className="immersive-location"><span className="live-dot"/> SOL SYSTEM <b>/</b> {selected.name.toUpperCase()}{selectedMoon?` / ${selectedMoon.name.toUpperCase()}`:""}</div>
+   <div className="immersive-location"><span className="live-dot"/> {viewLevel==="universe"?"OBSERVABLE UNIVERSE":viewLevel==="galaxy"?"MILKY WAY":`SOLAR SYSTEM / ${selected.name.toUpperCase()}${selectedMoon?` / ${selectedMoon.name.toUpperCase()}`:""}`}</div>
    <div className="immersive-tools">
     <button aria-label="Search celestial objects" onClick={()=>setSearchOpen(!searchOpen)}><Search size={18}/></button>
     <button aria-label="How to explore" onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button>
    </div>
   </header>
-  <div className="immersive-hint"><Compass size={15}/> DRAG TO LOOK AROUND <span>·</span> PINCH TO ZOOM <span>·</span> TAP A WORLD</div>
+  <div className="immersive-hint"><Compass size={15}/> DRAG TO LOOK AROUND <span>·</span> PINCH TO ZOOM <span>·</span> {viewLevel==="solar-system"?"TAP A WORLD":viewLevel==="galaxy"?"SELECT THE SOLAR SYSTEM MARKER":"SELECT A GALAXY"}</div>
   <div className="immersive-bottom-controls">
    <button onClick={goBack} aria-label="Return to previous cosmic view"><ChevronLeft size={18}/><span>{selectedId==="sun"?"Exit":"Back"}</span></button>
    <div className="time-controls"><button onClick={()=>setPaused(!paused)} aria-label={paused?"Resume orbital motion":"Pause orbital motion"}>{paused?<Play size={17}/>:<Pause size={17}/>}</button><span>TIME FLOW</span><select value={speed} onChange={event=>setSpeed(Number(event.target.value))} aria-label="Orbital animation speed"><option value={.25}>0.25×</option><option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></div>
-   <button onClick={()=>{setSelectedId("sun");setPaused(false);setSpeed(1);}} aria-label="Reset view"><RotateCcw size={17}/></button>
+   <button onClick={()=>{setViewLevel("universe");setSelectedId("sun");setPaused(false);setSpeed(1);}} aria-label="Reset view"><RotateCcw size={17}/></button>
   </div>
   {panelOpen && <aside className="cosmic-info-panel">
    <div className="panel-head"><div><span>CELESTIAL OBJECT / PROFILE</span><small>{selected.kind}</small></div><button onClick={()=>setPanelOpen(false)} aria-label="Close information panel"><X size={18}/></button></div>
-   <div className="panel-title-row"><div className="object-swatch" style={{background:selected.color,boxShadow:`0 0 28px ${selected.color}77`}}/><div><h1>{selectedMoon?.name??selected.name}</h1><span>{selectedMoon?"NATURAL SATELLITE":selected.id==="sun"?"OUR STAR":selected.kind.toUpperCase()}</span></div></div>
-   <p className="object-description">{selectedMoon?`${selectedMoon.name} is a natural satellite of ${selected.name}. Explore its orbit around its parent world; its displayed path and size are illustrative.`:selected.description}</p>
-   <div className="object-facts">{(selectedMoon?[["Parent world",selected.name],["Object type","Natural satellite"],["Model radius",`${selectedMoon.radius} scene units`],["Orbit","Illustrative path"]] as [string,string][]:selected.facts).map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+   <div className="panel-title-row"><div className="object-swatch" style={{background:selected.color,boxShadow:`0 0 28px ${selected.color}77`}}/><div><h1>{viewLevel==="universe"?"Explore nearby galaxies":viewLevel==="galaxy"?"The Milky Way":selectedMoon?.name??selected.name}</h1><span>{viewLevel==="universe"?"GALAXY OVERVIEW":viewLevel==="galaxy"?"BARRED SPIRAL GALAXY":selectedMoon?"NATURAL SATELLITE":selected.id==="sun"?"OUR STAR":selected.kind.toUpperCase()}</span></div></div>
+   <p className="object-description">{viewLevel==="universe"?"A navigable overview of our galactic neighbourhood. Select a galaxy to travel into its star field. The distances and galaxy shapes are illustrative.":viewLevel==="galaxy"?"Our home galaxy contains hundreds of billions of stars. The highlighted marker represents the approximate location of our Solar System; select it to explore our planetary neighbourhood.":selectedMoon?`${selectedMoon.name} is a natural satellite of ${selected.name}. Explore its orbit around its parent world; its displayed path and size are illustrative.`:selected.description}</p>
+   <div className="object-facts">{(viewLevel==="universe"?[["Featured galaxies","Milky Way · Andromeda"],["View type","Illustrative overview"],["Next step","Select a galaxy"]]:viewLevel==="galaxy"?[["Galaxy type","Barred spiral"],["Our location","Orion Arm (approx.)"],["Next step","Select Solar System"]]:selectedMoon?[["Parent world",selected.name],["Object type","Natural satellite"],["Model radius",`${selectedMoon.radius} scene units`],["Orbit","Illustrative path"]]:selected.facts).map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
    {selected.moons?.length ? <div className="moon-section"><div className="moon-section-head"><span>KNOWN MOONS IN THIS VIEW</span><small>{selected.moons.length} shown</small></div><div className="moon-list">{selected.moons.map(moon=><div key={moon.name}><i style={{background:moon.color}}/><span>{moon.name}</span></div>)}</div><p>Moon paths and sizes are illustrative, not to scale. The full moon catalogue is larger for some worlds.</p></div>:null}
    <div className="panel-footer"><Sparkles size={14}/> SELECT ANOTHER OBJECT TO CONTINUE YOUR JOURNEY</div>
   </aside>}
   {!panelOpen && <button className="reopen-panel" onClick={()=>setPanelOpen(true)}> <SlidersHorizontal size={16}/> Object info</button>}
   {searchOpen && <div className="cosmic-search"><div><Search size={17}/><input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Find a planet or moon…"/><button onClick={()=>{setSearchOpen(false);setSearch("");}}><X size={17}/></button></div>{matches.map(body=><button key={body.id} onClick={()=>{setSelectedId(body.id);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{body.name}</span><small>{body.kind}</small></button>)}{BODIES.flatMap(body=>(body.moons??[]).filter(moon=>moon.name.toLowerCase().includes(search.toLowerCase())).map(moon=><button key={`${body.id}:${moon.name}`} onClick={()=>{setSelectedId(`${body.id}:${moon.name}`);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{moon.name}</span><small>Moon of {body.name}</small></button>))}</div>}
   {helpOpen && <div className="cosmic-help"><button onClick={()=>setHelpOpen(false)}><X size={17}/></button><strong>Explore at your own pace</strong><p>Drag the scene to look around. Pinch with two fingers or use the controls to zoom. Tap a planet or the Sun to travel closer and open its field notes. Select Back to return to the Sun.</p></div>}
-  <div className="immersive-disclaimer">ILLUSTRATIVE 3D MODEL · ORBITS, SIZES AND DISTANCES ARE COMPRESSED FOR EXPLORATION</div>
+  <div className="immersive-disclaimer">ILLUSTRATIVE 3D MODEL · GALAXY SHAPES, ORBITS, SIZES AND DISTANCES ARE NOT TO SCALE</div>
  </main>;
 }
