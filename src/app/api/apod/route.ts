@@ -6,21 +6,21 @@ const NASA_APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
 const FIRST_APOD = "1995-06-16";
 
 function extractMediaUrl(html: string, tag: "img" | "iframe" | "video") {
-  const match = html.match(new RegExp(`<${tag}\\b[^>]*?src=["']([^"']+)["']`, "i"));
+  const match = html.match(new RegExp(\`<\${tag}\\b[^>]*?src=["']([^"']+)["']\`, "i"));
   return match?.[1] || "";
 }
 
 export async function GET(request: NextRequest) {
   const date = request.nextUrl.searchParams.get("date");
   const today = new Date().toISOString().slice(0, 10);
-  if (date && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || date < FIRST_APOD || date > today)) {
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < FIRST_APOD || date > today)) {
     return NextResponse.json({ error: "Choose a date from June 16, 1995 through today." }, { status: 400 });
   }
 
   const selectedDate = date || today;
   const dateCode = selectedDate.slice(2).replaceAll("-", "");
   try {
-    const response = await fetch(`${NASA_APOD_URL}/${dateCode}`, { next: { revalidate: 3600 } });
+    const response = await fetch(\`\${NASA_APOD_URL}/\${dateCode}\`, { next: { revalidate: 3600 } });
     if (response.status === 404) {
       return NextResponse.json({ error: "NASA has no published picture for that date. Try another day." }, { status: 404 });
     }
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
       ? data.hdurl || extractMediaUrl(html, "img")
       : extractMediaUrl(html, "iframe") || extractMediaUrl(html, "video");
 
-    if (!data || !data.title || !data.explanation || !data.date || !mediaUrl) {
+    if (!data.title || !data.explanation || !data.date || !mediaUrl) {
       return NextResponse.json({ error: "NASA returned an incomplete picture record for this date." }, { status: 502 });
     }
 
