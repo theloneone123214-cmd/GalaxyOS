@@ -23,10 +23,17 @@ type Conditions = {
     visibility: number[];
   };
   fetched_at: string;
+  twilight: null | {
+    sunrise: string; sunset: string;
+    civil_dawn: string; civil_dusk: string;
+    nautical_dawn: string; nautical_dusk: string;
+    astronomical_dawn: string; astronomical_dusk: string;
+  };
 };
 
 const km = (metres: number) => (metres / 1000).toFixed(1);
 const localHour = (value: string) => value.slice(11, 16);
+const localSolarTime = (value: string, timezone: string) => new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(new Date(value));
 
 function cloudVerdict(cover: number) {
   if (cover <= 20) return { title: "Mostly clear", detail: "Cloud cover is currently low. A promising starting point for observing." };
@@ -107,6 +114,18 @@ export default function SkyGuidePage() {
           <div><Moon size={19}/><span>Humidity</span><strong>{conditions.current.relative_humidity_2m}%</strong></div>
         </div>
       </section>
+      {conditions.twilight && <section className="sky-twilight">
+        <div className="sky-section-head"><div><span>THE SUN'S DAILY RHYTHM</span><h2>Find your observing window</h2></div><small>LOCAL SOLAR TIMES</small></div>
+        <div className="sky-twilight-grid">
+          <article><span>Sunrise</span><strong>{localSolarTime(conditions.twilight.sunrise, conditions.timezone)}</strong><small>Sun appears above horizon</small></article>
+          <article><span>Sunset</span><strong>{localSolarTime(conditions.twilight.sunset, conditions.timezone)}</strong><small>Sun drops below horizon</small></article>
+          <article><span>Civil twilight ends</span><strong>{localSolarTime(conditions.twilight.civil_dusk, conditions.timezone)}</strong><small>Horizon remains fairly bright</small></article>
+          <article><span>Nautical twilight ends</span><strong>{localSolarTime(conditions.twilight.nautical_dusk, conditions.timezone)}</strong><small>Brighter stars become visible</small></article>
+          <article><span>Astronomical twilight ends</span><strong>{localSolarTime(conditions.twilight.astronomical_dusk, conditions.timezone)}</strong><small>Dark-sky observing can begin</small></article>
+          <article><span>Astronomical dawn</span><strong>{localSolarTime(conditions.twilight.astronomical_dawn, conditions.timezone)}</strong><small>Dark-sky window starts to close</small></article>
+        </div>
+        <p className="sky-twilight-note">Times are calculated for your coordinates and shown in {conditions.timezone}. Twilight can be absent or behave differently at high latitudes; treat these as planning estimates.</p>
+      </section>}
       <section className="sky-hourly">
         <div className="sky-section-head"><div><span>THE NEXT FEW HOURS</span><h2>Watch the cloud cover</h2></div><small>HOURLY FORECAST</small></div>
         <div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small></article>)}</div>
