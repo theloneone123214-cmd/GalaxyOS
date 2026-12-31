@@ -13,8 +13,8 @@ function extractMediaUrl(html: string, tag: "img" | "iframe" | "video") {
 function plainText(value: unknown) {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<br\\s*\\/?\\s*>/gi, "\n")
-    .replace(/<\\/(p|div|h[1-6])\\s*>/gi, "\n\n")
+    .replace(/<br\s*\\/?\s*>/gi, "\n")
+    .replace(/<\\/(p|div|h[1-6])\s*>/gi, "\n\n")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
@@ -22,9 +22,9 @@ function plainText(value: unknown) {
     .replace(/&#0*39;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\\n{3,}/g, "\n\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim()
-    .replace(/^(Explanation:\\s*)/i, "");
+    .replace(/^(Explanation:\s*)/i, "");
 }
 
 export async function GET(request: NextRequest) {
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   const today = new Date().toISOString().slice(0, 10);
   if (date) {
     const parsed = new Date(date + "T00:00:00Z");
-    const validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
       && !Number.isNaN(parsed.getTime())
       && parsed.toISOString().slice(0, 10) === date;
     if (!validDate || date < FIRST_APOD || date > today) {
