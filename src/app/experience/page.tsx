@@ -19,7 +19,9 @@ export default function ExperiencePage() {
  const [search,setSearch]=useState("");
  const [searchOpen,setSearchOpen]=useState(false);
  const [helpOpen,setHelpOpen]=useState(false);
- const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;\n const selected=useMemo(()=>BODIES.find(body=>body.id===parentId)??BODIES[0],[parentId]);\n const selectedMoon=selected.moons?.find(moon=>selectedId.endsWith(`:${moon.name}`));
+ const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;
+ const selected=useMemo(()=>BODIES.find(body=>body.id===parentId)??BODIES[0],[parentId]);
+ const selectedMoon=selected.moons?.find(moon=>selectedId.endsWith(`:${moon.name}`));
  const matches=BODIES.filter(body=>body.name.toLowerCase().includes(search.toLowerCase()));
  const goBack=()=>{if(selectedId.includes(":"))setSelectedId(parentId);else if(selectedId!=="sun")setSelectedId("sun");else window.location.href="/";};
  return <main className="immersive-shell">
