@@ -66,7 +66,7 @@ function SpiralGalaxy({position,scale=1,tilt=0,onSelect}:{position:[number,numbe
  return <group position={position} rotation={[tilt,0,.18]} scale={scale}>
   <points geometry={geometry}><pointsMaterial size={.035} vertexColors transparent opacity={.9} sizeAttenuation/></points>
   <mesh onClick={(e)=>{e.stopPropagation();onSelect();}}><sphereGeometry args={[.65,24,24]}/><meshBasicMaterial color="#d7e8ff" transparent opacity={.08}/></mesh>
-  <mesh onClick={(e)=>{e.stopPropagation();onSelect();}}><sphereGeometry args={[3.65,.1,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+  <mesh onClick={(e)=>{e.stopPropagation();onSelect();}}><sphereGeometry args={[3.65,24,16]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
  </group>;
 }
 function GalaxyScene({level,onSelect}:{level:ViewLevel;onSelect:(level:ViewLevel)=>void}) {
