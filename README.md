@@ -2,31 +2,29 @@
 
 **Explore the universe. Understand our place in it.**
 
-OrbitAtlas is a responsive astronomy and space-exploration website. It brings together interactive field guides, introductory science lessons and curated links to primary space-agency resources.
+OrbitAtlas is being rebuilt as a mobile-first, immersive 3D cosmic explorer. The primary experience is designed around moving between cosmic scales rather than browsing a conventional collection of astronomy pages.
 
-## Explore
+## Immersive experience
 
-- **Home** — global topic search and links to the main guides.
-- **Solar System** — select planets and explore a conceptual orbital overview.
-- **Deep Space** — learn about stars, nebulae, galaxies and exoplanets.
-- **Missions** — browse selected NASA, ESA and ISRO missions.
-- **Sky & Satellites** — understand orbit types, satellite categories and observing resources.
-- **Live ISS Tracker** — calculate the International Space Station’s current sub-satellite position and 90-minute projected ground track from CelesTrak orbital elements using SGP4. Orbital elements are cached in line with CelesTrak’s two-hour refresh guidance.
-- **Astronomy Events** — learn about eclipses, meteor showers, planetary pairings and the Moon.
-- **Learning Hub** — introductory lessons, glossary and knowledge quiz.
-- **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
-- **Sky Conditions** — opt-in local cloud cover, visibility, precipitation and hourly outlook from Open-Meteo; sunrise, sunset and twilight times; plus Moon phase, illuminated fraction and next new/full Moon times from the Astronomy Engine ephemeris. After opt-in location sharing, it calculates the next moonrise and moonset within a 24-hour search window; these are ephemeris estimates, not visibility guarantees.
-- **Dark Skies** — an interactive Bortle 1–9 guide to light pollution, skyglow, observing expectations and practical night-vision tips. It does not claim to measure a visitor’s local sky brightness.
-- **Space Weather** — live NOAA SWPC planetary K-index observations and outlook, latest solar-wind speed, official geomagnetic/radio/radiation scale snapshot and recent NOAA bulletins. Feeds fail independently so a partial upstream outage does not hide available data. Data is validated and cached briefly; the page preserves observed, estimated and predicted labels.
-- **About, Contact, Privacy and Terms** — project information and feedback route.
+Open the experience at `/experience` to explore the current interactive prototype:
+
+- **Observable-universe overview** — select illustrative representations of the Milky Way and Andromeda.
+- **Galaxy view** — inspect a spiral-galaxy scene; in the Milky Way view, select the approximate Solar System location in the Orion Arm.
+- **Solar System** — explore the Sun, planets and selected natural satellites.
+- **Direct manipulation** — drag to rotate the view, pinch or scroll to zoom, select objects to focus, and use the back/reset controls to navigate.
+- **Motion controls** — pause orbital animation or change its playback speed.
+
+The 3D galaxy representations are artistic navigation models, not measured maps. The Solar System marker, scene distances, orbital paths, body sizes and speeds are compressed or illustrative and are not to scale. The current galaxy overview is not a catalogue of observed galaxies, and the Andromeda scene is not a scientific reconstruction.
+
+## Scientific data direction
+
+The project records a research and integration plan in [ASTRONOMY_DATA_SOURCES.md](./ASTRONOMY_DATA_SOURCES.md). Candidate primary sources include NASA Exoplanet Archive, NASA/IPAC Extragalactic Database, ESA Gaia Archive, MAST, SIMBAD, VizieR, JPL Horizons, NASA 3D Resources and NASA Scientific Visualization Studio.
+
+Future data-driven layers must preserve source attribution, units, coordinate frames, observation epochs, uncertainties and licensing. A sky position must not be presented as a true 3D location without a defensible distance estimate. Observations, derived catalogue values, simulations and artistic illustrations must be visually distinguished.
 
 ## Technology
 
-Next.js 15.5.31 (security-patched Maintenance LTS), React 19.3.1, TypeScript, CSS and Lucide icons. Framework and React runtime versions are pinned explicitly to keep CI and deployments reproducible; review vendor security releases before each deployment.
-
-## NASA APOD configuration
-
-The APOD server route uses NASA’s current APOD Basic WordPress JSON endpoint. It does not require an API key. NASA’s legacy `api.nasa.gov/planetary/apod` endpoint was retired in December 2026; this project uses the replacement service and its dated-entry route.
+Next.js 15.5.31, React 19.3.1, TypeScript, Three.js, React Three Fiber, Drei, CSS and Lucide icons.
 
 ## Run locally
 
@@ -35,11 +33,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
-
-## Security baseline
-
-The Next.js application disables the framework-identifying response header and applies baseline browser security headers: MIME-sniffing protection, frame denial, strict-origin referrer handling and a restrictive permissions policy. Geolocation remains available to the site because the Sky Conditions feature requests it only after an explicit visitor action. These headers are a baseline, not a substitute for a production security review or a tailored Content Security Policy. Next.js is pinned to 15.5.31, the December 15, 2026 security release; React and React DOM are pinned together at 19.3.1. Re-check the official security advisories and supported release line before deploying.
+Open http://localhost:3000 and choose the immersive experience. For Android, run the development server in Termux with `--hostname 127.0.0.1`, then open `http://localhost:3000` in Chrome on the same device.
 
 ## Quality checks
 
@@ -50,12 +44,6 @@ npm run build
 
 GitHub Actions runs the TypeScript check before building the website on pushes to `main` and pull requests targeting `main`.
 
-## Scientific integrity and current limitations
+## Development status
 
-The current guides contain curated educational information, not live astronomical or satellite telemetry. The ISS tracker is the exception: it calculates a live position and projected ground track from cached public orbital elements using SGP4, but is not a precision navigation or location-specific visibility service. Sky Conditions uses live weather and solar-twilight services when location is explicitly shared; Moon phase, illumination and local Moon rise/set times are calculated with the Astronomy Engine library (MIT license), including its standard atmospheric-refraction model; actual visibility depends on local horizon and atmospheric conditions. Space Weather uses public NOAA SWPC feeds; Kp is a global geomagnetic index, not a local aurora forecast. Mission statuses and event details may change. Follow the linked official agencies and primary sources for current information. Conceptual diagrams may simplify scale, motion or appearance and are labelled where relevant.
-
-The newsletter preview is not connected to a mailing service. There is no user account or personal dashboard feature at this stage. The sitemap and production canonical domain should be configured once a real hosting domain is selected.
-
-## Project status
-
-The repository contains the website source. A public production deployment and custom domain have not yet been confirmed.
+The immersive rebuild is being developed on the `immersive-universe-rebuild` branch and tracked in draft pull request #1. It has not been merged or deployed. CI success verifies the repository checks, not real-device rendering or touch interaction; Android browser testing remains necessary before treating the experience as release-ready.
