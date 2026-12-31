@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Orbit, Search, Menu, X, Rocket, Telescope, Satellite, Sparkles, Sun, Globe2, type LucideIcon } from "lucide-react";
 
 const planets = [
@@ -12,6 +12,31 @@ const planets = [
   ["Uranus","Ice giant","An ice giant that rotates on its side in a pale blue atmosphere.","#8acbd0"],
   ["Neptune","Ice giant","A distant, deep-blue world swept by supersonic winds.","#4778d4"]
 ];
+const searchItems = [
+ {title:"Mercury",category:"Solar System",description:"The smallest planet and its swift orbit around the Sun.",href:"/solar-system",keywords:"rocky terrestrial planet inner orbit"},
+ {title:"Venus",category:"Solar System",description:"A world shaped by a dense atmosphere and an intense greenhouse effect.",href:"/solar-system",keywords:"terrestrial atmosphere greenhouse"},
+ {title:"Earth",category:"Solar System",description:"Our ocean-covered home world.",href:"/solar-system",keywords:"life oceans terrestrial"},
+ {title:"Mars",category:"Solar System",description:"A cold desert world with ancient river valleys.",href:"/solar-system",keywords:"red planet volcanoes rover"},
+ {title:"Jupiter",category:"Solar System",description:"The largest planet, known for immense storms and many moons.",href:"/solar-system",keywords:"gas giant great red spot moons"},
+ {title:"Saturn",category:"Solar System",description:"A giant planet surrounded by icy rings.",href:"/solar-system",keywords:"rings gas giant"},
+ {title:"Uranus & Neptune",category:"Solar System",description:"Explore the distant ice giants.",href:"/solar-system",keywords:"ice giants outer planets"},
+ {title:"Stars",category:"Deep Space",description:"How stars form, shine and change over time.",href:"/deep-space",keywords:"stellar life systems sun"},
+ {title:"Nebulae",category:"Deep Space",description:"Vast clouds of gas and dust, including star-forming regions.",href:"/deep-space",keywords:"clouds star formation cosmic landscape"},
+ {title:"Galaxies",category:"Deep Space",description:"Vast gravitational systems of stars, gas and dust.",href:"/deep-space",keywords:"milky way universe spiral"},
+ {title:"Exoplanets",category:"Deep Space",description:"Worlds orbiting stars beyond our Solar System.",href:"/deep-space",keywords:"extrasolar worlds planets other stars"},
+ {title:"James Webb Space Telescope",category:"Missions",description:"A space observatory studying the universe in infrared.",href:"/missions",keywords:"NASA telescope JWST infrared"},
+ {title:"Perseverance",category:"Missions",description:"A Mars rover exploring an ancient Martian environment.",href:"/missions",keywords:"NASA rover Mars"},
+ {title:"Europa Clipper",category:"Missions",description:"A mission investigating Jupiter’s icy moon Europa.",href:"/missions",keywords:"NASA Jupiter ocean moon"},
+ {title:"Euclid & JUICE",category:"Missions",description:"ESA missions exploring the dark universe and Jupiter system.",href:"/missions",keywords:"ESA space telescope Jupiter moons"},
+ {title:"Chandrayaan-3 & Aditya-L1",category:"Missions",description:"Explore India’s lunar and solar missions.",href:"/missions",keywords:"ISRO Moon Sun India"},
+ {title:"Orbits",category:"Sky & Satellites",description:"Learn about low Earth, medium Earth and geostationary orbits.",href:"/sky-satellites",keywords:"LEO MEO GEO altitude satellite"},
+ {title:"Satellite types",category:"Sky & Satellites",description:"Communications, navigation, weather and Earth-observation satellites.",href:"/sky-satellites",keywords:"GPS weather imaging science"},
+ {title:"International Space Station",category:"Sky & Satellites",description:"Discover the orbiting research laboratory and how to observe it.",href:"/sky-satellites",keywords:"ISS station astronauts spotting"},
+ {title:"Eclipses",category:"Astronomy Events",description:"Understand solar and lunar eclipses and safe observing.",href:"/astronomy-events",keywords:"Sun Moon shadow total partial"},
+ {title:"Meteor showers",category:"Astronomy Events",description:"Learn why meteor showers recur and how to prepare to watch.",href:"/astronomy-events",keywords:"shooting stars radiant meteors"},
+ {title:"Planetary pairings",category:"Astronomy Events",description:"See how planets can appear close together in the sky.",href:"/astronomy-events",keywords:"conjunction planets alignment"},
+ {title:"The Moon",category:"Astronomy Events",description:"Explore lunar phases and observing the Moon.",href:"/astronomy-events",keywords:"lunar phases full new crescent"}
+];
 const paths = [
   {n:"01",title:"Solar System",tag:"PLANETARY NEIGHBOURHOOD",desc:"Meet the worlds orbiting our star, from rocky planets to distant ice giants.",icon:Orbit,href:"/solar-system"},
   {n:"02",title:"Deep Space",tag:"BEYOND THE SUN",desc:"Travel through star-forming nebulae, galaxies and worlds around other stars.",icon:Sparkles,href:"/deep-space"},
@@ -20,13 +45,15 @@ const paths = [
   {n:"05",title:"Astronomy Events",tag:"THE SKY IN MOTION",desc:"Prepare for eclipses, meteor showers and remarkable planetary pairings.",icon:Sparkles,href:"/astronomy-events"}
 ];
 export default function Home(){
- const [menu,setMenu]=useState(false),[search,setSearch]=useState(false),[query,setQuery]=useState(""),[kind,setKind]=useState("All"),[chosen,setChosen]=useState("Earth");
+ const [menu,setMenu]=useState(false),[search,setSearch]=useState(false),[searchQuery,setSearchQuery]=useState(""),[query,setQuery]=useState(""),[kind,setKind]=useState("All"),[chosen,setChosen]=useState("Earth");
  const current=planets.find(p=>p[0]===chosen)??planets[2];
+ const searchResults=useMemo(()=>{const q=searchQuery.trim().toLowerCase();if(!q)return [];return searchItems.filter(item=>(item.title+" "+item.category+" "+item.description+" "+item.keywords).toLowerCase().includes(q)).slice(0,8)},[searchQuery]);
+ useEffect(()=>{if(!search)return;const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape"){setSearch(false);setSearchQuery("")}};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)},[search]);
  const shown=planets.filter(p=>(kind==="All"||p[1]===kind)&&p[0].toLowerCase().includes(query.toLowerCase()));
  return <main>
   <div className="announcement"><i/> A NEW PERSPECTIVE ON THE UNIVERSE <b>/</b> YOUR COSMIC JOURNEY STARTS HERE <ArrowUpRight size={13}/></div>
-  <header className="header"><a className="brand" href="#"><span className="brand-icon"><Orbit/></span><span>ORBIT<span>ATLAS</span><small>EXPLORE THE UNIVERSE</small></span></a><nav className={menu?"nav nav-open":"nav"}>{[["Explore","#explore"],["Solar System","#solar-system"],["Deep Space","#deep-space"],["Missions","#missions"],["Discover","#discover"]].map(x=><a href={x[1]} key={x[0]} onClick={()=>setMenu(false)}>{x[0]}</a>)}</nav><div className="actions"><button className="icon-btn" aria-label="Search" onClick={()=>setSearch(!search)}><Search/></button><a className="top-cta" href="#explore">Start exploring <ArrowUpRight size={15}/></a><button className="icon-btn mobile" aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
-  {search&&<div className="searchbar"><Search size={17}/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search planets on this page..."/><button onClick={()=>{setSearch(false);setQuery("")}}><X size={17}/></button></div>}
+  <header className="header"><a className="brand" href="#"><span className="brand-icon"><Orbit/></span><span>ORBIT<span>ATLAS</span><small>EXPLORE THE UNIVERSE</small></span></a><nav className={menu?"nav nav-open":"nav"}>{[["Explore","#explore"],["Solar System","#solar-system"],["Deep Space","#deep-space"],["Missions","#missions"],["Discover","#discover"]].map(x=><a href={x[1]} key={x[0]} onClick={()=>setMenu(false)}>{x[0]}</a>)}</nav><div className="actions"><button className="icon-btn" aria-label="Search all OrbitAtlas topics" aria-expanded={search} onClick={()=>setSearch(!search)}><Search/></button><a className="top-cta" href="#explore">Start exploring <ArrowUpRight size={15}/></a><button className="icon-btn mobile" aria-label="Toggle navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
+  {search&&<div className="search-backdrop" onClick={()=>{setSearch(false);setSearchQuery("")}}><section className="global-search" role="dialog" aria-modal="true" aria-label="Search OrbitAtlas" onClick={e=>e.stopPropagation()}><div className="global-search-input"><Search size={19}/><input autoFocus value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder="Search planets, missions, galaxies..." aria-label="Search all OrbitAtlas content"/><kbd>ESC</kbd><button aria-label="Close search" onClick={()=>{setSearch(false);setSearchQuery("")}}><X size={18}/></button></div><div className="global-search-results">{!searchQuery.trim()?<p className="search-hint">Search across Solar System, Deep Space, Missions, Sky & Satellites, and Astronomy Events.</p>:searchResults.length?searchResults.map((item,i)=><a href={item.href} key={item.title} onClick={()=>{setSearch(false);setSearchQuery("")}}><span className="search-result-icon"><Search size={14}/></span><span><small>{item.category}</small><b>{item.title}</b><p>{item.description}</p></span><ArrowUpRight size={16}/></a>):<p className="search-hint">No matches found. Try a planet, mission, satellite, or sky event.</p>}</div><div className="global-search-foot"><span>ORBITATLAS DISCOVERY INDEX</span><span>{searchQuery.trim()?searchResults.length+" RESULTS":"TYPE TO EXPLORE"}</span></div></section></div>}
   <section className="hero"><div className="hero-art"/><div className="hero-overlay"/><div className="hero-content wrap"><div className="eyebrow"><i/> THE UNIVERSE, WITHIN REACH</div><h1>Look beyond.<br/><em>Discover everything.</em></h1><p>From the worlds next door to galaxies beyond imagination, explore the wonders of space and the science that helps us understand them.</p><div className="hero-actions"><a className="primary" href="#explore">Begin your journey <ArrowRight size={17}/></a><a className="secondary" href="/solar-system">↗ &nbsp;Explore our solar system</a></div><div className="hero-foot"><span>✳ &nbsp;CURIOUS MINDS WELCOME</span><a href="#explore">SCROLL TO EXPLORE ↓</a></div></div><span className="hero-meta">DEEP SPACE · GALACTIC VIEW · CONCEPTUAL VISUAL</span></section>
   <section className="intro wrap" id="explore"><div><label>A UNIVERSE OF POSSIBILITIES</label><h2>Space is vast.<br/><span>Curiosity goes further.</span></h2></div><p>OrbitAtlas brings the universe into focus. Explore familiar planets, encounter distant galaxies, and follow the missions turning questions into discoveries.</p><a className="text-link" href="#destinations">Find your next destination <ArrowUpRight size={16}/></a></section>
   <section className="destinations section"><div className="wrap"><div className="section-head"><div><label>CHOOSE YOUR PATH</label><h2>Where will curiosity <em>take you?</em></h2></div><small>01 <i>/</i> 04</small></div><div className="path-grid" id="destinations">{paths.map(p=>{const Icon=p.icon;return <a className="path-card" href={p.href} key={p.n}><div className="path-top"><small>{p.n}</small><span><Icon size={21}/></span></div><div><label>{p.tag}</label><h3>{p.title}</h3><p>{p.desc}</p><b>↗</b></div></a>})}</div></div></section>
