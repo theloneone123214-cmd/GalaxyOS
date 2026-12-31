@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
-import { useMemo, useRef } from "react";
+import { useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 
 export type CosmicBody = {
@@ -25,7 +25,7 @@ export const BODIES: CosmicBody[] = [
   { id:"pluto", name:"Pluto", kind:"Dwarf planet", distance:16.3, radius:.105, color:"#b8a18b", speed:.14, description:"A complex icy world in the Kuiper Belt. Pluto is a dwarf planet with mountains, plains and a thin atmosphere.", facts:[["Year","248 Earth years"],["Known moons","5"],["Mean distance","39.5 AU"],["World","Dwarf planet"]] }
 ];
 
-function OrbitalBody({body, selected, onSelect, speed, focusTarget}:{body:CosmicBody;selected:boolean;onSelect:(id:string)=>void;speed:number;focusTarget:React.MutableRefObject<THREE.Vector3>}) {
+function OrbitalBody({body, selected, onSelect, speed, focusTarget}:{body:CosmicBody;selected:boolean;onSelect:(id:string)=>void;speed:number;focusTarget:MutableRefObject<THREE.Vector3>}) {
   const orbit = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Mesh>(null);
   useFrame((_, delta) => {
