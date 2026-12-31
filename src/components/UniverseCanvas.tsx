@@ -1,0 +1,77 @@
+"use client";
+
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Stars } from "@react-three/drei";
+import { useMemo, useRef } from "react";
+import * as THREE from "three";
+
+export type CosmicBody = {
+  id: string; name: string; kind: string; distance: number; radius: number;
+  color: string; speed: number; description: string; facts: [string, string][];
+  moons?: { name: string; radius: number; distance: number; speed: number; color: string }[];
+  ring?: boolean;
+};
+
+export const BODIES: CosmicBody[] = [
+  { id:"sun", name:"The Sun", kind:"G-type main-sequence star", distance:0, radius:1.18, color:"#ffbd62", speed:0, description:"The star at the centre of our Solar System. Its gravity holds the planets, dwarf planets, asteroids and comets in orbit.", facts:[["Type","G2V star"],["Age","About 4.6 billion years"],["Diameter","About 1.39 million km"],["Core temperature","About 15 million °C"]] },
+  { id:"mercury", name:"Mercury", kind:"Terrestrial planet", distance:2.5, radius:.15, color:"#aaa9a5", speed:1.6, description:"A small, heavily cratered world racing around the Sun. Mercury has almost no atmosphere to retain heat.", facts:[["Year","88 Earth days"],["Moons","0"],["Mean distance","0.39 AU"],["World","Rocky planet"]] },
+  { id:"venus", name:"Venus", kind:"Terrestrial planet", distance:3.55, radius:.24, color:"#d9a66f", speed:1.18, description:"A volcanic world wrapped in a dense carbon-dioxide atmosphere. Its powerful greenhouse effect makes it the hottest planet.", facts:[["Year","225 Earth days"],["Moons","0"],["Mean distance","0.72 AU"],["World","Rocky planet"]] },
+  { id:"earth", name:"Earth", kind:"Terrestrial planet", distance:4.8, radius:.27, color:"#398cda", speed:1, description:"Our ocean-covered home, with liquid water on the surface and the only confirmed life known so far.", facts:[["Year","365.25 days"],["Natural moons","1"],["Mean distance","1 AU"],["World","Rocky planet"]], moons:[{name:"The Moon",radius:.075,distance:.52,speed:2.2,color:"#c9cbd0"}] },
+  { id:"mars", name:"Mars", kind:"Terrestrial planet", distance:6.1, radius:.2, color:"#c96548", speed:.8, description:"A cold desert world with giant volcanoes, ancient river channels and two small moons: Phobos and Deimos.", facts:[["Year","687 Earth days"],["Natural moons","2"],["Mean distance","1.52 AU"],["World","Rocky planet"]], moons:[{name:"Phobos",radius:.045,distance:.34,speed:2.9,color:"#a99a88"},{name:"Deimos",radius:.035,distance:.48,speed:1.9,color:"#b8aa98"}] },
+  { id:"jupiter", name:"Jupiter", kind:"Gas giant", distance:8.15, radius:.68, color:"#c99d78", speed:.43, description:"The largest planet. Its cloud bands, enormous storms and extensive moon system make it a miniature planetary system of its own.", facts:[["Year","11.86 Earth years"],["Known moons","95+"],["Mean distance","5.20 AU"],["World","Gas giant"]], moons:[{name:"Io",radius:.07,distance:1.0,speed:2.4,color:"#d6b66e"},{name:"Europa",radius:.06,distance:1.25,speed:1.8,color:"#c8c4b7"},{name:"Ganymede",radius:.1,distance:1.58,speed:1.25,color:"#9d9281"},{name:"Callisto",radius:.09,distance:1.92,speed:.9,color:"#70685e"}] },
+  { id:"saturn", name:"Saturn", kind:"Gas giant", distance:10.5, radius:.57, color:"#d5bd88", speed:.32, description:"A gas giant surrounded by a spectacular ring system made mostly of water ice, with a diverse family of moons.", facts:[["Year","29.45 Earth years"],["Known moons","140+"],["Mean distance","9.58 AU"],["World","Gas giant"]], ring:true, moons:[{name:"Titan",radius:.09,distance:1.35,speed:1.2,color:"#c18f55"},{name:"Enceladus",radius:.045,distance:1.02,speed:2.1,color:"#d6e2e8"}] },
+  { id:"uranus", name:"Uranus", kind:"Ice giant", distance:12.6, radius:.39, color:"#83c9d0", speed:.23, description:"A pale cyan ice giant that rotates on its side. Its atmosphere contains water, ammonia and methane in exotic states.", facts:[["Year","84 Earth years"],["Known moons","28"],["Mean distance","19.2 AU"],["World","Ice giant"]] },
+  { id:"neptune", name:"Neptune", kind:"Ice giant", distance:14.65, radius:.38, color:"#456fcb", speed:.18, description:"A distant blue ice giant with supersonic winds and a dynamic atmosphere, orbiting far beyond Uranus.", facts:[["Year","164.8 Earth years"],["Known moons","16"],["Mean distance","30.1 AU"],["World","Ice giant"]] },
+  { id:"pluto", name:"Pluto", kind:"Dwarf planet", distance:16.3, radius:.105, color:"#b8a18b", speed:.14, description:"A complex icy world in the Kuiper Belt. Pluto is a dwarf planet with mountains, plains and a thin atmosphere.", facts:[["Year","248 Earth years"],["Known moons","5"],["Mean distance","39.5 AU"],["World","Dwarf planet"]] }
+];
+
+function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected:boolean;onSelect:(id:string)=>void;speed:number}) {
+  const orbit = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Mesh>(null);
+  useFrame((_, delta) => {
+    if (orbit.current && body.distance) orbit.current.rotation.y += delta * body.speed * .11 * speed;
+    if (spin.current) spin.current.rotation.y += delta * .16;
+  });
+  if (body.id === "sun") return <group><mesh ref={spin} onClick={(e)=>{e.stopPropagation();onSelect(body.id);}}><sphereGeometry args={[body.radius,48,48]}/><meshBasicMaterial color={body.color}/></mesh><mesh scale={1.12}><sphereGeometry args={[body.radius,32,32]}/><meshBasicMaterial color="#ff9c3d" transparent opacity={.09} side={THREE.BackSide}/></mesh><pointLight color="#ffd08b" intensity={2.8} distance={42} decay={1.4}/></group>;
+  return <group ref={orbit}>
+    <mesh rotation-x={Math.PI/2}><ringGeometry args={[body.distance-.008,body.distance+.008,128]}/><meshBasicMaterial color="#8fa4c5" transparent opacity={.13} side={THREE.DoubleSide}/></mesh>
+    <group position={[body.distance,0,0]}>
+      <mesh ref={spin} onClick={(e)=>{e.stopPropagation();onSelect(body.id);}}>
+        <sphereGeometry args={[body.radius,40,40]}/>
+        <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected?.12:0}/>
+      </mesh>
+      {body.ring && <mesh rotation={[Math.PI/2.35,.12,0]}><ringGeometry args={[body.radius*1.28,body.radius*2.05,64]}/><meshStandardMaterial color="#c8b58e" transparent opacity={.72} side={THREE.DoubleSide}/></mesh>}
+      {body.moons?.map((moon,index)=><Moon key={moon.name} moon={moon} index={index} speed={speed}/>)}
+      {selected && <mesh scale={1.5}><sphereGeometry args={[body.radius,24,24]}/><meshBasicMaterial color="#8ccfff" transparent opacity={.14} side={THREE.BackSide}/></mesh>}
+    </group>
+  </group>;
+}
+function Moon({moon,index,speed}:{moon:NonNullable<CosmicBody["moons"]>[number];index:number;speed:number}) {
+ const ref=useRef<THREE.Group>(null);
+ useFrame((_,delta)=>{if(ref.current)ref.current.rotation.y+=delta*moon.speed*.24*speed;});
+ return <group ref={ref} rotation={[.1+index*.12,0,index*.2]}><mesh position={[moon.distance,0,0]}><sphereGeometry args={[moon.radius,20,20]}/><meshStandardMaterial color={moon.color}/></mesh></group>;
+}
+function CameraFocus({selected}:{selected:CosmicBody}) {
+ const target=useMemo(()=>new THREE.Vector3(selected.distance,0,0),[selected]);
+ useFrame(({camera,controls},delta)=>{
+  const orbit=controls as any;
+  if(!orbit)return;
+  const destination=selected.id==="sun"?new THREE.Vector3(0,0,5.2):new THREE.Vector3(selected.distance+selected.radius*3.2,selected.radius*1.5,selected.radius*7+1.2);
+  camera.position.lerp(destination,1-Math.exp(-delta*1.6));
+  orbit.target.lerp(target,1-Math.exp(-delta*2));
+  orbit.update();
+ });
+ return null;
+}
+export default function UniverseCanvas({selectedId,onSelect,speed}:{selectedId:string;onSelect:(id:string)=>void;speed:number}) {
+ const selected=BODIES.find(body=>body.id===selectedId)??BODIES[0];
+ return <Canvas camera={{position:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.6]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
+  <color attach="background" args={["#02050d"]}/>
+  <fog attach="fog" args={["#02050d",38,100]}/>
+  <ambientLight intensity={.22}/>
+  <Stars radius={95} depth={65} count={4200} factor={3.1} saturation={.18} fade speed={.18}/>
+  {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===selectedId} onSelect={onSelect} speed={speed}/>)}
+  <CameraFocus selected={selected}/>
+  <OrbitControls enablePan={false} enableDamping dampingFactor={.08} minDistance={1.7} maxDistance={32} rotateSpeed={.48} zoomSpeed={.7}/>
+ </Canvas>;
+}
