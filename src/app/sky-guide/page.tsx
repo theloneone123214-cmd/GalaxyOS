@@ -101,7 +101,8 @@ export default function SkyGuidePage() {
       time,
       cloud: conditions.hourly.cloud_cover[currentHour + i],
       rain: conditions.hourly.precipitation_probability[currentHour + i],
-      visibility: conditions.hourly.visibility[currentHour + i]
+      visibility: conditions.hourly.visibility[currentHour + i],
+      score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[currentHour + i] * 0.65 - conditions.hourly.precipitation_probability[currentHour + i] * 0.12 - (conditions.hourly.visibility[currentHour + i] < 10000 ? 12 : 0) - moon.illumination * 18))) : null
     }))
     : [];
 
@@ -153,7 +154,7 @@ export default function SkyGuidePage() {
       </section>}
       <section className="sky-hourly">
         <div className="sky-section-head"><div><span>THE NEXT FEW HOURS</span><h2>Watch the cloud cover</h2></div><small>HOURLY FORECAST</small></div>
-        <div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small></article>)}</div>
+        <div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small><small className="sky-hour-score">{hour.score === null ? "—" : `${hour.score}/100`} outlook</small></article>)}</div>
       </section>
     </>}
     {moon && <section className="sky-moon">
