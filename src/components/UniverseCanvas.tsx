@@ -69,40 +69,62 @@ function SpiralGalaxy({position,scale=1,tilt=0,onSelect}:{position:[number,numbe
   <mesh onClick={(e)=>{e.stopPropagation();onSelect();}}><sphereGeometry args={[3.65,24,16]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
  </group>;
 }
-function GalaxyScene({level,onSelect}:{level:ViewLevel;onSelect:(level:ViewLevel)=>void}) {
+function GalaxyScene({level,galaxyId,onSelect}:{level:ViewLevel;galaxyId:"milky-way"|"andromeda";onSelect:(level:ViewLevel,galaxyId?:"milky-way"|"andromeda")=>void}) {
  return <>
   <Stars radius={90} depth={55} count={5200} factor={3.2} saturation={.2} fade speed={.12}/>
   {level==="universe"?<>
-   <SpiralGalaxy position={[-6,0,0]} scale={1.35} tilt={.4} onSelect={()=>onSelect("galaxy")}/>
-   <SpiralGalaxy position={[6,1,-4]} scale={.9} tilt={1.1} onSelect={()=>onSelect("galaxy")}/>
-   <mesh position={[-6,0,0]} onClick={()=>onSelect("galaxy")}><sphereGeometry args={[3.8,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
-   <mesh position={[6,1,-4]} onClick={()=>onSelect("galaxy")}><sphereGeometry args={[3.2,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+   <SpiralGalaxy position={[-6,0,0]} scale={1.35} tilt={.4} onSelect={()=>onSelect("galaxy","milky-way")}/>
+   <SpiralGalaxy position={[6,1,-4]} scale={.9} tilt={1.1} onSelect={()=>onSelect("galaxy","andromeda")}/>
+   <mesh position={[-6,0,0]} onClick={()=>onSelect("galaxy","milky-way")}><sphereGeometry args={[3.8,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+   <mesh position={[6,1,-4]} onClick={()=>onSelect("galaxy","andromeda")}><sphereGeometry args={[3.2,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
   </>:<>
-   <SpiralGalaxy position={[0,0,0]} scale={2.5} tilt={.12} onSelect={()=>onSelect("galaxy")}/>
-   {/* Approximate Solar System location in the Orion Arm, away from the galactic centre. */}
-   <group position={[5.5,.18,2.2]}>
-    <mesh><sphereGeometry args={[.12,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>
-    <mesh><sphereGeometry args={[.7,20,20]}/><meshBasicMaterial color="#69baff" transparent opacity={.045}/></mesh>
-    <mesh><sphereGeometry args={[.24,16,16]}/><meshBasicMaterial color="#8bd5ff" transparent opacity={.13}/></mesh>
-    <mesh onClick={(e)=>{e.stopPropagation();onSelect("solar-system");}}><sphereGeometry args={[.62,20,20]}/><meshBasicMaterial transparent opacity={0}/></mesh>
-   </group>
+   <SpiralGalaxy position={[0,0,0]} scale={2.5} tilt={.12} onSelect={()=>{}}/>
+   {galaxyId==="milky-way" && <>
+    {/* Approximate Solar System location in the Orion Arm, away from the galactic centre. */}
+    <group position={[5.5,.18,2.2]}>
+     <mesh><sphereGeometry args={[.12,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>
+     <mesh><sphereGeometry args={[.7,20,20]}/><meshBasicMaterial color="#69baff" transparent opacity={.045}/></mesh>
+     <mesh><sphereGeometry args={[.24,16,16]}/><meshBasicMaterial color="#8bd5ff" transparent opacity={.13}/></mesh>
+     <mesh onClick={(e)=>{e.stopPropagation();onSelect("solar-system");}}><sphereGeometry args={[.62,20,20]}/><meshBasicMaterial transparent opacity={0}/></mesh>
+    </group>
+   </>}
   </>}
  </>;
 }
 
-function CameraFocus({selected}:{selected:CosmicBody}) {
- const target=useMemo(()=>new THREE.Vector3(selected.distance,0,0),[selected]);
+function CameraFocus({selected,selectedId}:{selected:CosmicBody;selectedId:string}) {
+ const lastSelection=useRef("");
+ const elapsed=useRef(0);
+ const fromPosition=useRef(new THREE.Vector3());
+ const fromTarget=useRef(new THREE.Vector3());
+ const destination=useRef(new THREE.Vector3());
+ const target=useRef(new THREE.Vector3());
  useFrame(({camera,controls},delta)=>{
   const orbit=controls as any;
   if(!orbit)return;
-  const destination=selected.id==="sun"?new THREE.Vector3(0,0,5.2):new THREE.Vector3(selected.distance+selected.radius*3.2,selected.radius*1.5,selected.radius*7+1.2);
-  camera.position.lerp(destination,1-Math.exp(-delta*1.6));
-  orbit.target.lerp(target,1-Math.exp(-delta*2));
-  orbit.update();
+  if(lastSelection.current!==selectedId){
+   lastSelection.current=selectedId;
+   elapsed.current=0;
+   fromPosition.current.copy(camera.position);
+   fromTarget.current.copy(orbit.target);
+   target.current.set(selected.distance,0,0);
+   destination.current.copy(selected.id==="sun"
+    ? new THREE.Vector3(0,0,5.2)
+    : new THREE.Vector3(selected.distance+selected.radius*3.2,selected.radius*1.5,selected.radius*7+1.2));
+  }
+  if(elapsed.current<1.15){
+   elapsed.current=Math.min(1.15,elapsed.current+delta);
+   const t=elapsed.current/1.15;
+   const eased=t*t*(3-2*t);
+   camera.position.lerpVectors(fromPosition.current,destination.current,eased);
+   orbit.target.lerpVectors(fromTarget.current,target.current,eased);
+   orbit.update();
+  }
  });
  return null;
 }
-export default function UniverseCanvas({selectedId,onSelect,speed,viewLevel,onSelectView}:{selectedId:string;onSelect:(id:string)=>void;speed:number;viewLevel:ViewLevel;onSelectView:(level:ViewLevel)=>void}) {
+
+export default function UniverseCanvas({selectedId,onSelect,speed,viewLevel,galaxyId,onSelectView}:{selectedId:string;onSelect:(id:string)=>void;speed:number;viewLevel:ViewLevel;galaxyId:"milky-way"|"andromeda";onSelectView:(level:ViewLevel,galaxyId?:"milky-way"|"andromeda")=>void}) {
  const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;
  const selected=BODIES.find(body=>body.id===parentId)??BODIES[0];
  return <Canvas key={viewLevel} camera={{position:viewLevel==="universe"?[0,8,23]:viewLevel==="galaxy"?[0,9,17]:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.35]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
@@ -112,8 +134,8 @@ export default function UniverseCanvas({selectedId,onSelect,speed,viewLevel,onSe
   <Stars radius={95} depth={65} count={4200} factor={3.1} saturation={.18} fade speed={.18}/>
   {viewLevel==="solar-system" ? <>
    {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===parentId} onSelect={onSelect} speed={speed}/> )}
-   <CameraFocus selected={selected}/>
-  </> : <GalaxyScene level={viewLevel} onSelect={onSelectView}/>}
+   <CameraFocus selected={selected} selectedId={selectedId}/>
+  </> : <GalaxyScene level={viewLevel} galaxyId={galaxyId} onSelect={onSelectView}/>}
 
   <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={.08} minDistance={1.7} maxDistance={32} rotateSpeed={.48} zoomSpeed={.7}/>
  </Canvas>;
