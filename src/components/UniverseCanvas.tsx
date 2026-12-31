@@ -52,6 +52,40 @@ function Moon({moon,index,speed,onSelect}:{moon:NonNullable<CosmicBody["moons"]>
  useFrame((_,delta)=>{if(ref.current)ref.current.rotation.y+=delta*moon.speed*.24*speed;});
  return <group ref={ref} rotation={[.1+index*.12,0,index*.2]}><mesh position={[moon.distance,0,0]} onClick={(event)=>{event.stopPropagation();onSelect();}}><sphereGeometry args={[moon.radius,24,24]}/><meshStandardMaterial color={moon.color} roughness={.8}/></mesh></group>;
 }
+type ViewLevel = "universe" | "galaxy" | "solar-system";
+function SpiralGalaxy({position,scale=1,tilt=0,onSelect}:{position:[number,number,number];scale?:number;tilt?:number;onSelect:()=>void}) {
+ const geometry=useMemo(()=>{
+  const points:number[]=[]; const colors:number[]=[];
+  for(let i=0;i<1800;i++){
+   const arm=i%5; const radius=.18+Math.random()*3.4; const angle=radius*1.55+arm*(Math.PI*2/5)+(Math.random()-.5)*.48;
+   points.push(Math.cos(angle)*radius, (Math.random()-.5)*.22*Math.max(.15,1-radius/4), Math.sin(angle)*radius);
+   const warm=Math.max(0,1-radius/3.6); colors.push(.55+warm*.45,.62+warm*.28,.9-warm*.45);
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(points,3));g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));return g;
+ },[]);
+ return <group position={position} rotation={[tilt,0,.18]} scale={scale}>
+  <points geometry={geometry}><pointsMaterial size={.035} vertexColors transparent opacity={.9} sizeAttenuation/></points>
+  <mesh onClick={(e)=>{e.stopPropagation();onSelect();}}><sphereGeometry args={[.65,24,24]}/><meshBasicMaterial color="#d7e8ff" transparent opacity={.08}/></mesh>
+  <mesh onClick={(e)=>{e.stopPropagation();onSelect();}}><sphereGeometry args={[3.65,.1,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+ </group>;
+}
+function GalaxyScene({level,onSelect}:{level:ViewLevel;onSelect:(level:ViewLevel)=>void}) {
+ return <>
+  <Stars radius={90} depth={55} count={5200} factor={3.2} saturation={.2} fade speed={.12}/>
+  {level==="universe"?<>
+   <SpiralGalaxy position={[-6,0,0]} scale={1.35} tilt={.4} onSelect={()=>onSelect("galaxy")}/>
+   <SpiralGalaxy position={[6,1,-4]} scale={.9} tilt={1.1} onSelect={()=>onSelect("galaxy")}/>
+   <mesh position={[-6,0,0]} onClick={()=>onSelect("galaxy")}><sphereGeometry args={[3.8,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+   <mesh position={[6,1,-4]} onClick={()=>onSelect("galaxy")}><sphereGeometry args={[3.2,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+  </>:<>
+   <SpiralGalaxy position={[0,0,0]} scale={2.5} tilt={.12} onSelect={()=>onSelect("galaxy")}/>
+   <mesh position={[0,.06,0]}><sphereGeometry args={[.08,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>
+   <mesh position={[0,.06,0]}><sphereGeometry args={[.24,16,16]}/><meshBasicMaterial color="#8bd5ff" transparent opacity={.13}/></mesh>
+   <mesh position={[0,.06,0]} onClick={()=>onSelect("solar-system")}><sphereGeometry args={[.42,20,20]}/><meshBasicMaterial transparent opacity={0}/></mesh>
+  </>}
+ </>;
+}
+
 function CameraFocus({selected}:{selected:CosmicBody}) {
  const target=useMemo(()=>new THREE.Vector3(selected.distance,0,0),[selected]);
  useFrame(({camera,controls},delta)=>{
@@ -64,12 +98,12 @@ function CameraFocus({selected}:{selected:CosmicBody}) {
  });
  return null;
 }
-export default function UniverseCanvas({selectedId,onSelect,speed}:{selectedId:string;onSelect:(id:string)=>void;speed:number}) {
+export default function UniverseCanvas({selectedId,onSelect,speed,viewLevel,onSelectView}:{selectedId:string;onSelect:(id:string)=>void;speed:number;viewLevel:ViewLevel;onSelectView:(level:ViewLevel)=>void}) {
  const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;
  const selected=BODIES.find(body=>body.id===parentId)??BODIES[0];
- return <Canvas camera={{position:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.6]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
+ return <Canvas camera={{position:viewLevel==="universe"?[0,8,23]:viewLevel==="galaxy"?[0,9,17]:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.35]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
   <color attach="background" args={["#02050d"]}/>
-  <fog attach="fog" args={["#02050d",38,100]}/>
+  <fog attach="fog" args={["#02050d",viewLevel==="solar-system"?38:45,120]}/>
   <ambientLight intensity={.22}/>
   <Stars radius={95} depth={65} count={4200} factor={3.1} saturation={.18} fade speed={.18}/>
   {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===parentId} onSelect={onSelect} speed={speed}/>)}
