@@ -25,7 +25,7 @@ export const BODIES: CosmicBody[] = [
   { id:"pluto", name:"Pluto", kind:"Dwarf planet", distance:16.3, radius:.105, color:"#b8a18b", speed:.14, description:"A complex icy world in the Kuiper Belt. Pluto is a dwarf planet with mountains, plains and a thin atmosphere.", facts:[["Year","248 Earth years"],["Known moons","5"],["Mean distance","39.5 AU"],["World","Dwarf planet"]] }
 ];
 
-function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected:boolean;onSelect:(id:string)=>void;speed:number}) {
+function OrbitalBody({body, selected, onSelect, speed, focusTarget}:{body:CosmicBody;selected:boolean;onSelect:(id:string)=>void;speed:number;focusTarget:React.MutableRefObject<THREE.Vector3>}) {
   const orbit = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Mesh>(null);
   useFrame((_, delta) => {
@@ -35,7 +35,7 @@ function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected
   if (body.id === "sun") return <group><mesh ref={spin} onClick={(e)=>{e.stopPropagation();onSelect(body.id);}}><sphereGeometry args={[body.radius,48,48]}/><meshBasicMaterial color={body.color}/></mesh><mesh scale={1.12}><sphereGeometry args={[body.radius,32,32]}/><meshBasicMaterial color="#ff9c3d" transparent opacity={.09} side={THREE.BackSide}/></mesh><pointLight color="#ffd08b" intensity={2.8} distance={42} decay={1.4}/></group>;
   return <group ref={orbit}>
     <mesh rotation-x={Math.PI/2}><ringGeometry args={[body.distance-.008,body.distance+.008,128]}/><meshBasicMaterial color="#8fa4c5" transparent opacity={.13} side={THREE.DoubleSide}/></mesh>
-    <group position={[body.distance,0,0]}>
+    <group ref={bodyPosition} position={[body.distance,0,0]}>
       <mesh ref={spin} onClick={(e)=>{e.stopPropagation();onSelect(body.id);}}>
         <sphereGeometry args={[body.radius,40,40]}/>
         <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected ? .12 : 0}/>
