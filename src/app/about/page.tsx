@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Orbit, Telescope, BookOpen, ShieldCheck } from "lucide-react";
 
 export default function AboutPage(){
- return <main className="universe-page">
+ return <main id="main-content" className="universe-page">
   <header className="universe-header"><Link className="brand" href="/"><span className="brand-icon"><Orbit/></span><span>ORBIT<span>ATLAS</span><small>EXPLORE THE UNIVERSE</small></span></Link><nav className="universe-nav" aria-label="Main navigation"><Link href="/solar-system">Solar System</Link><Link href="/deep-space">Deep Space</Link><Link href="/missions">Missions</Link><Link href="/sky-satellites">Sky & Satellites</Link><Link href="/astronomy-events">Events</Link><Link href="/learn">Learn</Link><Link href="/about">About</Link></nav><Link className="back-home" href="/"><ArrowLeft size={15}/> Home</Link></header>
   <section className="about-hero"><div className="about-hero-inner"><div className="universe-kicker"><span/> THE STORY BEHIND THE EXPLORATION</div><h1>Curiosity has<br/><em>no boundaries.</em></h1><p>OrbitAtlas is an astronomy learning and exploration website built to make the universe easier to navigate. Start with our cosmic neighbourhood, travel into deep space, meet the missions expanding human knowledge and build your understanding one discovery at a time.</p><div className="universe-meta"><span>EXPLORE</span><span>LEARN</span><span>STAY CURIOUS</span></div></div></section>
   <section className="about-content"><span className="about-section-label">WHAT YOU CAN DO HERE</span><h2>A universe of ways to explore.</h2><div className="about-grid">
