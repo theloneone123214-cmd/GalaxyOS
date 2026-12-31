@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, ArrowLeft, ArrowUpRight, Clock3, Globe2, Orbit, RefreshCw, Satellite, ShieldCheck } from "lucide-react";
 
@@ -45,11 +45,6 @@ export default function IssTrackerPage() {
     const timer = window.setInterval(() => void load(), 60_000);
     return () => window.clearInterval(timer);
   }, [load]);
-
-  const trackPath = useMemo(() => {
-    if (!data) return "";
-    return data.ground_track.map((point, index) => `${index ? "L" : "M"} ${mapX(point.longitude).toFixed(1)} ${mapY(point.latitude).toFixed(1)}`).join(" ");
-  }, [data]);
 
   return <main id="main-content" className="universe-page iss-tracker-page">
     <header className="universe-header">
