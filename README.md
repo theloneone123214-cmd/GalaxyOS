@@ -14,6 +14,7 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 - **Astronomy Events** — learn about eclipses, meteor showers, planetary pairings and the Moon.
 - **Learning Hub** — introductory lessons, glossary and knowledge quiz.
 - **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
+- **Sky Conditions** — opt-in location-aware cloud cover, visibility, precipitation and short-term observing outlook, powered by Open-Meteo.
 - **About, Contact, Privacy and Terms** — project information and feedback route.
 
 ## Technology
