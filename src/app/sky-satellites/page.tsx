@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Orbit, Satellite, Radio, Navigation, CloudSun, Globe2, Telescope, Search, ExternalLink } from "lucide-react";
 
 const orbitTypes=[
- {id:"leo",name:"Low Earth orbit",altitude:"About 160–2,000 km",period:"Roughly 90–_minutes to a few hours",description:"A busy region close to Earth. Many Earth-observation satellites, crewed spacecraft and the International Space Station travel here. Objects move quickly across the sky.",examples:"International Space Station · Earth-imaging satellites"},
+ {id:"leo",name:"Low Earth orbit",altitude:"About 160–2,000 km",period:"About 90 minutes to a few hours",description:"A busy region close to Earth. Many Earth-observation satellites, crewed spacecraft and the International Space Station travel here. Objects move quickly across the sky.",examples:"International Space Station · Earth-imaging satellites"},
  {id:"meo",name:"Medium Earth orbit",altitude:"About 2,000–35,786 km",period:"Several hours",description:"A broad region used by many navigation satellite systems. The higher orbit gives satellites a wide view of Earth and helps provide positioning and timing services.",examples:"GPS · Galileo · other navigation constellations"},
  {id:"geo",name:"Geostationary orbit",altitude:"About 35,786 km above the equator",period:"One sidereal day",description:"A circular equatorial orbit where a satellite travels at the same angular rate Earth rotates. It appears nearly fixed above one longitude, useful for communications and continuous weather views.",examples:"Weather monitoring · communications"}
 ];
