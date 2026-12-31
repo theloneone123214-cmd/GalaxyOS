@@ -7,7 +7,8 @@ const paths = [
   ["kp", "/products/noaa-planetary-k-index.json"],
   ["forecast", "/products/noaa-planetary-k-index-forecast.json"],
   ["solarWind", "/products/summary/solar-wind-speed.json"],
-  ["scales", "/products/noaa-scales.json"]
+  ["scales", "/products/noaa-scales.json"],
+  ["alerts", "/products/alerts.json"]
 ] as const;
 
 type KpRow = { time_tag: string; Kp: number; a_running?: number; station_count?: number };
@@ -60,6 +61,12 @@ export async function GET() {
   if (!solarWind && !warnings.includes("solarWind data is temporarily unavailable.")) warnings.push("Solar-wind speed is not currently available.");
 
   const scales = values.scales && typeof values.scales === "object" ? values.scales : null;
+  const alerts = Array.isArray(values.alerts) ? values.alerts.filter((row: unknown) => {
+    if (!row || typeof row !== "object") return false;
+    const item = row as Record<string, unknown>;
+    return typeof item.product_id === "string" && typeof item.issue_datetime === "string" &&
+      Number.isFinite(Date.parse(item.issue_datetime.replace(" ", "T") + "Z")) && typeof item.message === "string";
+  }).slice(0, 8) : [];
   if (!scales && !warnings.includes("scales data is temporarily unavailable.")) warnings.push("NOAA scale data is not currently available.");
 
   return NextResponse.json({
