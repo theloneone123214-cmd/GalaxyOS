@@ -79,7 +79,7 @@ function GalaxyScene({level,onSelect}:{level:ViewLevel;onSelect:(level:ViewLevel
    <mesh position={[6,1,-4]} onClick={()=>onSelect("galaxy")}><sphereGeometry args={[3.2,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
   </>:<>
    <SpiralGalaxy position={[0,0,0]} scale={2.5} tilt={.12} onSelect={()=>onSelect("galaxy")}/>
-   <mesh position={[0,.06,0]}><sphereGeometry args={[.08,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>
+   <mesh position={[0,.06,0]}><sphereGeometry args={[.12,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>\n   <mesh position={[0,.06,0]}><sphereGeometry args={[.7,20,20]}/><meshBasicMaterial color="#69baff" transparent opacity={.045}/></mesh>
    <mesh position={[0,.06,0]}><sphereGeometry args={[.24,16,16]}/><meshBasicMaterial color="#8bd5ff" transparent opacity={.13}/></mesh>
    <mesh position={[0,.06,0]} onClick={()=>onSelect("solar-system")}><sphereGeometry args={[.42,20,20]}/><meshBasicMaterial transparent opacity={0}/></mesh>
   </>}
@@ -101,7 +101,7 @@ function CameraFocus({selected}:{selected:CosmicBody}) {
 export default function UniverseCanvas({selectedId,onSelect,speed,viewLevel,onSelectView}:{selectedId:string;onSelect:(id:string)=>void;speed:number;viewLevel:ViewLevel;onSelectView:(level:ViewLevel)=>void}) {
  const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;
  const selected=BODIES.find(body=>body.id===parentId)??BODIES[0];
- return <Canvas camera={{position:viewLevel==="universe"?[0,8,23]:viewLevel==="galaxy"?[0,9,17]:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.35]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
+ return <Canvas key={viewLevel} camera={{position:viewLevel==="universe"?[0,8,23]:viewLevel==="galaxy"?[0,9,17]:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.35]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
   <color attach="background" args={["#02050d"]}/>
   <fog attach="fog" args={["#02050d",viewLevel==="solar-system"?38:45,120]}/>
   <ambientLight intensity={.22}/>
