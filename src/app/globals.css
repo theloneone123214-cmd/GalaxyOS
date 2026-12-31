@@ -509,3 +509,16 @@
 .sky-twilight-grid article small{font-size:10px;color:#8095ad}
 .sky-twilight-note{margin:16px 0 0;color:#8fa3ba;font-size:11px;line-height:1.7}
 @media(max-width:700px){.sky-twilight{padding:17px}.sky-twilight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Moon phase and illumination guide */
+.sky-moon{width:min(980px,calc(100% - 48px));margin:0 auto 30px;padding:24px;border:1px solid #8fb7dc25;border-radius:12px;background:radial-gradient(ellipse at 15% 50%,#182b43,#0c1725 65%)}
+.sky-moon-content{display:flex;align-items:center;gap:28px;padding:15px 0 8px}
+.sky-moon-disc{width:112px;height:112px;flex:0 0 112px;position:relative;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cbd8e5 55%,#8599ae);box-shadow:0 0 28px #b8d9f255,0 0 65px #9ec7ed22,inset -12px -8px 22px #53677c}
+.sky-moon-disc span{position:absolute;inset:-1px;border-radius:50%;background:#101a29;box-shadow:inset 7px 0 12px #020711aa;transition:transform .3s}
+.sky-moon-details h3{font:700 25px Manrope,sans-serif;margin:0 0 3px}
+.sky-moon-details>strong{font:600 15px Manrope;color:#a9d3f6}
+.sky-moon-details>p{max-width:620px;color:#9eafc2;font-size:12px;line-height:1.8;margin:10px 0}
+.sky-moon-dates{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}
+.sky-moon-dates span{font-size:11px;color:#8fa5bd}.sky-moon-dates b{color:#e6f2ff;margin-left:5px}
+@media(max-width:600px){.sky-moon{padding:18px}.sky-moon-content{align-items:flex-start;gap:17px}.sky-moon-disc{width:76px;height:76px;flex-basis:76px}.sky-moon-dates{gap:9px;flex-direction:column}}
