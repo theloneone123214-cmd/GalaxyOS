@@ -20,7 +20,7 @@ export default function SolarSystemPage(){
  const [playing,setPlaying]=useState(true);
  const [speed,setSpeed]=useState("1×");
  const planet=worlds.find(w=>w.name===selected)??worlds[2];
- return <main className="universe-page">
+ return <main id="main-content" className="universe-page">
   <header className="universe-header"><Link className="brand" href="/"><span className="brand-icon"><Orbit/></span><span>ORBIT<span>ATLAS</span><small>EXPLORE THE UNIVERSE</small></span></Link><nav className="universe-nav" aria-label="Main navigation"><Link href="/solar-system">Solar System</Link><Link href="/deep-space">Deep Space</Link><Link href="/missions">Missions</Link><Link href="/sky-satellites">Sky & Satellites</Link><Link href="/astronomy-events">Events</Link><Link href="/learn">Learn</Link><Link href="/about">About</Link></nav><Link className="back-home" href="/"><ArrowLeft size={15}/> Home</Link></header>
   <section className="universe-intro"><div className="universe-kicker"><span/> INTERACTIVE FIELD GUIDE / 001</div><h1>Our Solar <em>System.</em></h1><p>One star, eight planets, and a neighbourhood full of remarkable worlds. Select a planet to explore its place in our cosmic backyard.</p><div className="universe-meta"><span>8 PLANETS</span><span>1 STAR</span><span>1 PLANETARY SYSTEM</span></div></section>
   <section className="system-stage" aria-label="Conceptual interactive solar system diagram">
