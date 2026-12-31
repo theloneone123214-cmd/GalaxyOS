@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
     if (!validCurrent || !validHourly || typeof record?.timezone !== "string") {
       return NextResponse.json({ error: "The weather service returned incomplete or invalid conditions." }, { status: 502 });
     }
+    const validatedHourly = hourlyData as Record<string, unknown>;
     let twilight = null;
     if (twilightResponse?.ok) {
       const solar = await twilightResponse.json();
@@ -63,9 +64,9 @@ export async function GET(request: NextRequest) {
       current,
       hourly: {
         time: times,
-        cloud_cover: hourlyData.cloud_cover,
-        precipitation_probability: hourlyData.precipitation_probability,
-        visibility: hourlyData.visibility
+        cloud_cover: validatedHourly.cloud_cover,
+        precipitation_probability: validatedHourly.precipitation_probability,
+        visibility: validatedHourly.visibility
       },
       fetched_at: new Date().toISOString()
     }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800" } });
