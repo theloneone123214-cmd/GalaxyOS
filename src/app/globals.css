@@ -661,3 +661,9 @@
 .space-weather-links a:hover{color:#fff}
 @media(max-width:760px){.space-weather-hero{padding:54px 0 38px}.space-weather-hero h1{letter-spacing:-2px}.space-weather-overview{grid-template-columns:1fr}.space-forecast-grid{grid-template-columns:repeat(2,1fr)}.space-learning-grid{grid-template-columns:1fr}.space-history-list>div{grid-template-columns:1fr 45px;gap:7px 12px}.space-history-list .space-kp-track{grid-column:1/-1}.space-history-list small{grid-column:1/-1}.space-section-heading{align-items:flex-start;flex-direction:column;gap:7px}}
 @media(max-width:430px){.space-forecast-grid{grid-template-columns:1fr 1fr}.space-weather-overview>article{padding:17px}}
+
+
+.space-weather-warning{width:min(1100px,calc(100% - 48px));margin:-24px auto 24px;padding:13px 16px;display:flex;align-items:flex-start;gap:11px;border:1px solid #d8ae6940;border-radius:7px;background:#342b1d;color:#f3d7a6}
+.space-weather-warning>svg{width:17px;flex:0 0 17px;margin-top:2px}
+.space-weather-warning strong{font-size:11px}
+.space-weather-warning p{margin:4px 0 0;font-size:10px;line-height:1.7;color:#d8c5a2}
