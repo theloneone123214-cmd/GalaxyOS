@@ -42,15 +42,15 @@ function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected
         <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected ? .12 : 0}/>
       </mesh>
       {body.ring && <mesh rotation={[Math.PI/2.35,.12,0]}><ringGeometry args={[body.radius*1.28,body.radius*2.05,64]}/><meshStandardMaterial color="#c8b58e" transparent opacity={.72} side={THREE.DoubleSide}/></mesh>}
-      {body.moons?.map((moon,index)=><Moon key={moon.name} moon={moon} index={index} speed={speed}/>)}
+      {body.moons?.map((moon,index)=><Moon key={moon.name} moon={moon} index={index} speed={speed} onSelect={()=>onSelect(`${body.id}:${moon.name}`)}/>)}
       {selected && <mesh scale={1.5}><sphereGeometry args={[body.radius,24,24]}/><meshBasicMaterial color="#8ccfff" transparent opacity={.14} side={THREE.BackSide}/></mesh>}
     </group>
   </group>;
 }
-function Moon({moon,index,speed}:{moon:NonNullable<CosmicBody["moons"]>[number];index:number;speed:number}) {
+function Moon({moon,index,speed,onSelect}:{moon:NonNullable<CosmicBody["moons"]>[number];index:number;speed:number;onSelect:()=>void}) {
  const ref=useRef<THREE.Group>(null);
  useFrame((_,delta)=>{if(ref.current)ref.current.rotation.y+=delta*moon.speed*.24*speed;});
- return <group ref={ref} rotation={[.1+index*.12,0,index*.2]}><mesh position={[moon.distance,0,0]}><sphereGeometry args={[moon.radius,20,20]}/><meshStandardMaterial color={moon.color}/></mesh></group>;
+ return <group ref={ref} rotation={[.1+index*.12,0,index*.2]}><mesh position={[moon.distance,0,0]} onClick={(event)=>{event.stopPropagation();onSelect();}}><sphereGeometry args={[moon.radius,24,24]}/><meshStandardMaterial color={moon.color} roughness={.8}/></mesh></group>;
 }
 function CameraFocus({selected}:{selected:CosmicBody}) {
  const target=useMemo(()=>new THREE.Vector3(selected.distance,0,0),[selected]);
@@ -71,7 +71,7 @@ export default function UniverseCanvas({selectedId,onSelect,speed}:{selectedId:s
   <fog attach="fog" args={["#02050d",38,100]}/>
   <ambientLight intensity={.22}/>
   <Stars radius={95} depth={65} count={4200} factor={3.1} saturation={.18} fade speed={.18}/>
-  {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===selectedId} onSelect={onSelect} speed={speed}/>)}
+  {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===parentId} onSelect={onSelect} speed={speed}/>)}
   <CameraFocus selected={selected}/>
   <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={.08} minDistance={1.7} maxDistance={32} rotateSpeed={.48} zoomSpeed={.7}/>
  </Canvas>;
