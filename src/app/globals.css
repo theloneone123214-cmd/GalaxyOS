@@ -540,3 +540,10 @@
 .sky-forecast-tabs{display:flex;gap:8px;margin:0 0 15px}
 .sky-forecast-tabs button{border:1px solid #344c66;background:#0b1522;color:#9fb3c9;border-radius:5px;padding:8px 12px;font-size:10px;cursor:pointer}
 .sky-forecast-tabs button.active{background:#d7eaff;color:#0b1524;border-color:#d7eaff;font-weight:700}
+
+
+/* Target-aware observing planner controls */
+.sky-target-picker{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.sky-target-picker button{border:1px solid #344c66;background:#0b1522;color:#a9bdd2;border-radius:6px;padding:9px 13px;font-size:10px;cursor:pointer}
+.sky-target-picker button.active{background:#d7eaff;border-color:#d7eaff;color:#0b1524;font-weight:700}
+.sky-target-picker button:focus-visible{outline:2px solid #a9d5ff;outline-offset:3px}
