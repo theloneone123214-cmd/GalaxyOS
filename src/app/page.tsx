@@ -16,7 +16,8 @@ const paths = [
   {n:"01",title:"Solar System",tag:"PLANETARY NEIGHBOURHOOD",desc:"Meet the worlds orbiting our star, from rocky planets to distant ice giants.",icon:Orbit,href:"/solar-system"},
   {n:"02",title:"Deep Space",tag:"BEYOND THE SUN",desc:"Travel through star-forming nebulae, galaxies and worlds around other stars.",icon:Sparkles,href:"/deep-space"},
   {n:"03",title:"Missions",tag:"HUMANITY OUT THERE",desc:"Follow the spacecraft and observatories expanding our cosmic perspective.",icon:Rocket,href:"/missions"},
-  {n:"04",title:"Sky & Satellites",tag:"ABOVE OUR HEADS",desc:"Understand the objects and observatories moving around our planet.",icon:Satellite,href:"/sky-satellites"}
+  {n:"04",title:"Sky & Satellites",tag:"ABOVE OUR HEADS",desc:"Understand the objects and observatories moving around our planet.",icon:Satellite,href:"/sky-satellites"},
+  {n:"05",title:"Astronomy Events",tag:"THE SKY IN MOTION",desc:"Prepare for eclipses, meteor showers and remarkable planetary pairings.",icon:Sparkles,href:"/astronomy-events"}
 ];
 export default function Home(){
  const [menu,setMenu]=useState(false),[search,setSearch]=useState(false),[query,setQuery]=useState(""),[kind,setKind]=useState("All"),[chosen,setChosen]=useState("Earth");
