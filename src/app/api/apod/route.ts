@@ -29,6 +29,9 @@ export async function GET(request: NextRequest) {
     }
 
     const data = await response.json();
+    if (!data || typeof data !== "object") {
+      return NextResponse.json({ error: "NASA returned an invalid picture record." }, { status: 502 });
+    }
     const html = typeof data.basic_html === "string" ? data.basic_html : "";
     const mediaType = data.media_type === "image" ? "image" : "video";
     const mediaUrl = mediaType === "image"
