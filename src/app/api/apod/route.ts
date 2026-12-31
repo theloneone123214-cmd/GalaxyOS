@@ -6,7 +6,7 @@ const NASA_APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
 const FIRST_APOD = "1995-06-16";
 
 function extractMediaUrl(html: string, tag: "img" | "iframe" | "video") {
-  const match = html.match(new RegExp(\`<\${tag}\\b[^>]*?src=["']([^"']+)["']\`, "i"));
+  const match = html.match(new RegExp("<" + tag + "\\b[^>]*?src=[\"']([^\"']+)[\"']", "i"));
   return match?.[1] || "";
 }
 
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const selectedDate = date || today;
   const dateCode = selectedDate.slice(2).replaceAll("-", "");
   try {
-    const response = await fetch(\`\${NASA_APOD_URL}/\${dateCode}\`, { next: { revalidate: 3600 } });
+    const response = await fetch(NASA_APOD_URL + "/" + dateCode, { next: { revalidate: 3600 } });
     if (response.status === 404) {
       return NextResponse.json({ error: "NASA has no published picture for that date. Try another day." }, { status: 404 });
     }
