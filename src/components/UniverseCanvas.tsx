@@ -27,6 +27,7 @@ export const BODIES: CosmicBody[] = [
 
 function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected:boolean;onSelect:(id:string)=>void;speed:number}) {
   const orbit = useRef<THREE.Group>(null);
+  const bodyPosition = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Mesh>(null);
   useFrame((_, delta) => {
     if (orbit.current && body.distance) orbit.current.rotation.y += delta * body.speed * .11 * speed;
