@@ -97,6 +97,7 @@ export default function SkyGuidePage() {
   const currentHour = conditions ? conditions.hourly.time.findIndex(t => t >= conditions.current.time) : -1;
   const observingScore = conditions && moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.current.cloud_cover * 0.65 - Math.min(conditions.current.precipitation * 12, 20) - (conditions.current.visibility < 10000 ? 12 : 0) - moon.illumination * 18))) : null;
   const observingAdvice = observingScore === null ? null : observingScore >= 75 ? "Promising conditions" : observingScore >= 50 ? "Mixed conditions" : "Challenging conditions";
+  const forecastDate = conditions && currentHour >= 0 ? (() => { const date = new Date(`${conditions.hourly.time[currentHour].slice(0, 10)}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + forecastDay); return date.toISOString().slice(0, 10); })() : "";
   const hourly = conditions && currentHour >= 0
     ? conditions.hourly.time.map((time, i) => ({
       time,
@@ -104,7 +105,7 @@ export default function SkyGuidePage() {
       rain: conditions.hourly.precipitation_probability[i],
       visibility: conditions.hourly.visibility[i],
       score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[i] * 0.65 - conditions.hourly.precipitation_probability[i] * 0.12 - (conditions.hourly.visibility[i] < 10000 ? 12 : 0) - moon.illumination * 18))) : null
-    })).filter(hour => hour.time >= conditions.hourly.time[currentHour] && new Date(hour.time).getDate() === new Date(conditions.hourly.time[currentHour]).getDate() + forecastDay).slice(0, 12)
+    })).filter(hour => hour.time.slice(0, 10) === forecastDate && (forecastDay === 1 || hour.time >= conditions.hourly.time[currentHour])).slice(0, 12)
     : [];
 
   return <main id="main-content" className="universe-page sky-guide-page">
