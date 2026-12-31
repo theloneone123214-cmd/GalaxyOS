@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Orbit, Star, Sparkles, CircleDot, Telescope } from "lucide-react";
 
