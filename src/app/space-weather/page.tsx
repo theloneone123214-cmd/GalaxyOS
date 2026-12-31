@@ -12,6 +12,7 @@ type SpaceWeather = {
   solarWind: { speed: number; time: string | null } | null;
   scales: Record<string, { DateStamp?: string; TimeStamp?: string; G?: { Scale?: string | null; Text?: string | null }; R?: { Scale?: string | null; Text?: string | null }; S?: { Scale?: string | null; Text?: string | null } }> | null;
   warnings?: string[];
+  alerts?: { product_id: string; issue_datetime: string; message: string }[];
   fetched_at: string;
 };
 
