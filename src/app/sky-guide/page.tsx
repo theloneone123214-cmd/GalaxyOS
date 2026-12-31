@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Cloud, CloudRain, Compass, Eye, LocateFixed, LoaderCircle, Moon, Orbit, RefreshCw, Wind } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Cloud, CloudRain, Compass, Eye, LocateFixed, LoaderCircle, Moon, Orbit, Wind } from "lucide-react";
+import { Astronomy } from "astronomy-engine";
 
 type Conditions = {
   timezone: string;
@@ -32,19 +33,17 @@ type Conditions = {
 };
 
 
-type MoonReport = { phase: number; illumination: number; name: string; trend: string; nextNew: Date; nextFull: Date };
-const SYNODIC_MONTH = 29.530588853;
-const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+type MoonReport = { phase: number; illumination: number; name: string; trend: string; waxing: boolean; nextNew: Date; nextFull: Date };
 function moonReport(date: Date): MoonReport {
-  const age = ((date.getTime() - KNOWN_NEW_MOON) / 86400000 % SYNODIC_MONTH + SYNODIC_MONTH) % SYNODIC_MONTH;
-  const phase = age / SYNODIC_MONTH;
-  const illumination = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  const longitude = Astronomy.MoonPhase(date);
+  const phase = longitude / 360;
+  const illumination = Astronomy.Illumination(Astronomy.Body.Moon, date).phase_fraction;
   const names = ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"];
   const name = names[Math.floor((phase * 8 + 0.5) % 8)];
-  const nextNew = new Date(date.getTime() + ((SYNODIC_MONTH - age) % SYNODIC_MONTH) * 86400000);
-  const fullIn = ((0.5 - phase + 1) % 1) * SYNODIC_MONTH;
-  const nextFull = new Date(date.getTime() + fullIn * 86400000);
-  return { phase, illumination, name, trend: phase < 0.5 ? "Waxing — the illuminated portion is growing" : "Waning — the illuminated portion is shrinking", nextNew, nextFull };
+  const nextNew = Astronomy.SearchMoonPhase(0, date, 35)?.date ?? new Date(date.getTime() + 30 * 86400000);
+  const nextFull = Astronomy.SearchMoonPhase(180, date, 20)?.date ?? new Date(date.getTime() + 15 * 86400000);
+  const waxing = longitude < 180;
+  return { phase, illumination, name, trend: waxing ? "Waxing — the illuminated portion is growing" : "Waning — the illuminated portion is shrinking", waxing, nextNew, nextFull };
 }
 
 const km = (metres: number) => (metres / 1000).toFixed(1);
@@ -64,6 +63,7 @@ export default function SkyGuidePage() {
   const [error, setError] = useState("");
   const [place, setPlace] = useState("");
   const [moon, setMoon] = useState<MoonReport | null>(null);
+  const [moonTimes, setMoonTimes] = useState<{ rise: Date | null; set: Date | null } | null>(null);
   const [forecastDay, setForecastDay] = useState(0);
   const [targetType, setTargetType] = useState<"deep-sky" | "bright">("deep-sky");
   useEffect(() => { setMoon(moonReport(new Date())); }, []);
@@ -83,6 +83,12 @@ export default function SkyGuidePage() {
         if (!response.ok) throw new Error(data.error || "Could not load local conditions.");
         setConditions(data as Conditions);
         setPlace(`${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`);
+        const observer = new Astronomy.Observer(latitude, longitude, 0);
+        const now = new Date();
+        setMoonTimes({
+          rise: Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, +1, now, 1)?.date ?? null,
+          set: Astronomy.SearchRiseSet(Astronomy.Body.Moon, observer, -1, now, 1)?.date ?? null
+        });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not load local conditions.");
       } finally {
@@ -164,10 +170,11 @@ export default function SkyGuidePage() {
     {moon && <section className="sky-moon">
       <div className="sky-section-head"><div><span>OUR NATURAL NIGHT-SKY COMPANION</span><h2>Tonight’s Moon</h2></div><small>ILLUMINATION & PHASE</small></div>
       <div className="sky-moon-content">
-        <div className="sky-moon-disc" aria-label={`${moon.name}, ${Math.round(moon.illumination * 100)} percent illuminated`}><span style={{ transform: `translateX(${Math.cos(2 * Math.PI * moon.phase) * 16}px) scaleX(${moon.phase < 0.5 ? 1 : -1})` }}/></div>
-        <div className="sky-moon-details"><h3>{moon.name}</h3><strong>{Math.round(moon.illumination * 100)}% illuminated</strong><p>{moon.trend}. Moonlight can brighten the sky and reduce contrast for faint galaxies and nebulae.</p><div className="sky-moon-dates"><span>Next full moon <b>{moon.nextFull.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</b></span><span>Next new moon <b>{moon.nextNew.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</b></span></div></div>
+        <div className="sky-moon-disc" aria-label={`${moon.name}, ${Math.round(moon.illumination * 100)} percent illuminated`}><span style={{ transform: `translateX(${Math.cos(2 * Math.PI * moon.phase) * 16}px) scaleX(${moon.waxing ? 1 : -1})` }}/></div>
+        <div className="sky-moon-details"><h3>{moon.name}</h3><strong>{Math.round(moon.illumination * 100)}% illuminated</strong><p>{moon.trend}. Moonlight can brighten the sky and reduce contrast for faint galaxies and nebulae.</p><div className="sky-moon-dates"><span>Next full moon <b>{moon.nextFull.toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:conditions?.timezone})}</b></span><span>Next new moon <b>{moon.nextNew.toLocaleDateString(undefined,{month:"short",day:"numeric",timeZone:conditions?.timezone})}</b></span></div>
+        {moonTimes && <div className="sky-moon-dates"><span>Next moonrise <b>{moonTimes.rise ? localSolarTime(moonTimes.rise.toISOString(), conditions?.timezone || "UTC") : "No rise in next 24 hours"}</b></span><span>Next moonset <b>{moonTimes.set ? localSolarTime(moonTimes.set.toISOString(), conditions?.timezone || "UTC") : "No set in next 24 hours"}</b></span></div>}</div>
       </div>
-      <p className="sky-twilight-note">Phase and illumination are calculated from a standard synodic-month approximation; dates are estimates, not official lunar ephemerides. Local moonrise and moonset are not included.</p>
+      <p className="sky-twilight-note">Phase, illuminated fraction and next new/full Moon times are calculated with the Astronomy Engine ephemeris. Moonrise and moonset appear after you share your location and represent the next event within 24 hours; an event may not occur in that window. Calculations include a standard refraction model and are not a guarantee of visibility. <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine (MIT)</a>.</p>
     </section>}
     {!conditions && !loading && <section className="sky-empty"><Moon size={28}/><h2>Your sky report starts here</h2><p>Share your location to load local weather conditions. You can choose not to share it and still use the observing guides elsewhere in OrbitAtlas.</p></section>}
     <section className="sky-caveat"><div><span>WHAT THIS REPORT CAN — AND CANNOT — TELL YOU</span><p>Cloud cover, visibility and precipitation are weather indicators, not a guarantee that stars or planets will be visible. This report does not measure light pollution, haze, Moon glare, horizon obstructions or atmospheric seeing. Forecasts can change; check the sky directly before travelling.</p></div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather data by Open-Meteo <ArrowUpRight size={15}/></a></section>
