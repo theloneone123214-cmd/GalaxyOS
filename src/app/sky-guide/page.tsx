@@ -105,7 +105,7 @@ export default function SkyGuidePage() {
       rain: conditions.hourly.precipitation_probability[i],
       visibility: conditions.hourly.visibility[i],
       score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[i] * 0.65 - conditions.hourly.precipitation_probability[i] * 0.12 - (conditions.hourly.visibility[i] < 10000 ? 12 : 0) - moon.illumination * 18))) : null
-    })).filter(hour => hour.time.slice(0, 10) === forecastDate && (forecastDay === 1 || hour.time >= conditions.hourly.time[currentHour])).slice(0, 12)
+    })).filter(hour => hour.time.slice(0, 10) === forecastDate && (forecastDay === 1 || hour.time >= conditions.hourly.time[currentHour])).slice(0, forecastDay === 0 ? 12 : 24)
     : [];
 
   return <main id="main-content" className="universe-page sky-guide-page">
@@ -155,7 +155,7 @@ export default function SkyGuidePage() {
         <div className="sky-target-guidance"><article><span>FAINT GALAXIES & NEBULAE</span><b>{moon.illumination < 0.25 && conditions.current.cloud_cover < 35 ? "Moonlight is relatively low" : "Prefer a darker, clearer window"}</b></article><article><span>MOON & BRIGHT PLANETS</span><b>Can remain worthwhile through some moonlight or light haze</b></article></div>
       </section>}
       <section className="sky-hourly">
-        <div className="sky-section-head"><div><span>THE NEXT FEW HOURS</span><h2>Watch the cloud cover</h2></div><small>HOURLY FORECAST</small></div>
+        <div className="sky-section-head"><div><span>{forecastDay === 0 ? "THE REST OF TODAY" : "THE NEXT LOCAL DAY"}</span><h2>{forecastDay === 0 ? "Watch the cloud cover" : "Tomorrow’s sky outlook"}</h2></div><small>HOURLY FORECAST</small></div>
         <div className="sky-forecast-tabs"><button type="button" className={forecastDay===0?"active":""} onClick={()=>setForecastDay(0)}>Remaining today</button><button type="button" className={forecastDay===1?"active":""} onClick={()=>setForecastDay(1)}>Tomorrow</button></div><div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small><small className="sky-hour-score">{hour.score === null ? "—" : `${hour.score}/100`} outlook</small></article>)}</div>{hourly.length===0&&<p className="sky-twilight-note">No hourly data is available for this period from the current forecast response.</p>}
       </section>
     </>}
