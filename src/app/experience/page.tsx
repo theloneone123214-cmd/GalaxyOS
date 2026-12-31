@@ -38,9 +38,9 @@ export default function ExperiencePage() {
   </header>
   <div className="immersive-hint"><Compass size={15}/> DRAG TO LOOK AROUND <span>·</span> PINCH TO ZOOM <span>·</span> {viewLevel==="solar-system"?"TAP A WORLD":viewLevel==="galaxy"?"SELECT THE SOLAR SYSTEM MARKER":"SELECT A GALAXY"}</div>
   <div className="immersive-bottom-controls">
-   <button onClick={goBack} aria-label="Return to previous cosmic view"><ChevronLeft size={18}/><span>{selectedId==="sun"?"Exit":"Back"}</span></button>
+   <button onClick={goBack} aria-label="Return to previous cosmic view"><ChevronLeft size={18}/><span>{viewLevel==="universe"?"Exit":"Back"}</span></button>
    <div className="time-controls"><button onClick={()=>setPaused(!paused)} aria-label={paused?"Resume orbital motion":"Pause orbital motion"}>{paused?<Play size={17}/>:<Pause size={17}/>}</button><span>TIME FLOW</span><select value={speed} onChange={event=>setSpeed(Number(event.target.value))} aria-label="Orbital animation speed"><option value={.25}>0.25×</option><option value={.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select></div>
-   <button onClick={()=>{setViewLevel("universe");setSelectedId("sun");setPaused(false);setSpeed(1);}} aria-label="Reset view"><RotateCcw size={17}/></button>
+   <button onClick={()=>{setViewLevel("universe");setGalaxyId("milky-way");setSelectedId("sun");setPaused(false);setSpeed(1);}} aria-label="Reset view"><RotateCcw size={17}/></button>
   </div>
   {panelOpen && <aside className="cosmic-info-panel">
    <div className="panel-head"><div><span>CELESTIAL OBJECT / PROFILE</span><small>{selected.kind}</small></div><button onClick={()=>setPanelOpen(false)} aria-label="Close information panel"><X size={18}/></button></div>
@@ -52,7 +52,7 @@ export default function ExperiencePage() {
   </aside>}
   {!panelOpen && <button className="reopen-panel" onClick={()=>setPanelOpen(true)}> <SlidersHorizontal size={16}/> Object info</button>}
   {searchOpen && <div className="cosmic-search"><div><Search size={17}/><input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Find a galaxy, planet or moon…"/><button onClick={()=>{setSearchOpen(false);setSearch("");}}><X size={17}/></button></div>{(["Milky Way","Andromeda"].filter(name=>name.toLowerCase().includes(search.toLowerCase())).map(name=><button key={name} onClick={()=>{setGalaxyId(name==="Milky Way"?"milky-way":"andromeda");setViewLevel("galaxy");setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{name}</span><small>Galaxy</small></button>))}{matches.map(body=><button key={body.id} onClick={()=>{setSelectedId(body.id);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{body.name}</span><small>{body.kind}</small></button>)}{BODIES.flatMap(body=>(body.moons??[]).filter(moon=>moon.name.toLowerCase().includes(search.toLowerCase())).map(moon=><button key={`${body.id}:${moon.name}`} onClick={()=>{setSelectedId(`${body.id}:${moon.name}`);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{moon.name}</span><small>Moon of {body.name}</small></button>))}</div>}
-  {helpOpen && <div className="cosmic-help"><button onClick={()=>setHelpOpen(false)}><X size={17}/></button><strong>Explore at your own pace</strong><p>Drag the scene to look around. Pinch with two fingers or use the controls to zoom. Tap a planet or the Sun to travel closer and open its field notes. Select Back to return to the Sun.</p></div>}
+  {helpOpen && <div className="cosmic-help"><button onClick={()=>setHelpOpen(false)}><X size={17}/></button><strong>Explore at your own pace</strong><p>Drag the scene to look around. Pinch with two fingers or use the controls to zoom. Select a galaxy, then the Milky Way marker, to move between cosmic scales. In the Solar System, tap a planet or moon to focus it and open its field notes.</p></div>}
   <div className="immersive-disclaimer">ILLUSTRATIVE 3D MODEL · GALAXY SHAPES, ORBITS, SIZES AND DISTANCES ARE NOT TO SCALE</div>
  </main>;
 }
