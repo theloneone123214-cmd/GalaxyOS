@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Cloud, CloudRain, Compass, Eye, LocateFixed, LoaderCircle, Moon, Orbit, RefreshCw, Wind } from "lucide-react";
 
@@ -31,6 +31,22 @@ type Conditions = {
   };
 };
 
+
+type MoonReport = { phase: number; illumination: number; name: string; trend: string; nextNew: Date; nextFull: Date };
+const SYNODIC_MONTH = 29.530588853;
+const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+function moonReport(date: Date): MoonReport {
+  const age = ((date.getTime() - KNOWN_NEW_MOON) / 86400000 % SYNODIC_MONTH + SYNODIC_MONTH) % SYNODIC_MONTH;
+  const phase = age / SYNODIC_MONTH;
+  const illumination = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  const names = ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"];
+  const name = names[Math.floor((phase * 8 + 0.5) % 8)];
+  const nextNew = new Date(date.getTime() + ((SYNODIC_MONTH - age) % SYNODIC_MONTH) * 86400000);
+  const fullIn = ((0.5 - phase + 1) % 1) * SYNODIC_MONTH;
+  const nextFull = new Date(date.getTime() + fullIn * 86400000);
+  return { phase, illumination, name, trend: phase < 0.5 ? "Waxing — the illuminated portion is growing" : "Waning — the illuminated portion is shrinking", nextNew, nextFull };
+}
+
 const km = (metres: number) => (metres / 1000).toFixed(1);
 const localHour = (value: string) => value.slice(11, 16);
 const localSolarTime = (value: string, timezone: string) => new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(new Date(value));
@@ -47,6 +63,8 @@ export default function SkyGuidePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [place, setPlace] = useState("");
+  const [moon, setMoon] = useState<MoonReport | null>(null);
+  useEffect(() => { setMoon(moonReport(new Date())); }, []);
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -131,6 +149,14 @@ export default function SkyGuidePage() {
         <div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small></article>)}</div>
       </section>
     </>}
+    {moon && <section className="sky-moon">
+      <div className="sky-section-head"><div><span>OUR NATURAL NIGHT-SKY COMPANION</span><h2>Tonight’s Moon</h2></div><small>ILLUMINATION & PHASE</small></div>
+      <div className="sky-moon-content">
+        <div className="sky-moon-disc" aria-label={`${moon.name}, ${Math.round(moon.illumination * 100)} percent illuminated`}><span style={{ transform: `translateX(${Math.cos(2 * Math.PI * moon.phase) * 16}px) scaleX(${moon.phase < 0.5 ? 1 : -1})` }}/></div>
+        <div className="sky-moon-details"><h3>{moon.name}</h3><strong>{Math.round(moon.illumination * 100)}% illuminated</strong><p>{moon.trend}. Moonlight can brighten the sky and reduce contrast for faint galaxies and nebulae.</p><div className="sky-moon-dates"><span>Next full moon <b>{moon.nextFull.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</b></span><span>Next new moon <b>{moon.nextNew.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</b></span></div></div>
+      </div>
+      <p className="sky-twilight-note">Phase and illumination are calculated from a standard synodic-month approximation; dates are estimates, not official lunar ephemerides. Local moonrise and moonset are not included.</p>
+    </section>}
     {!conditions && !loading && <section className="sky-empty"><Moon size={28}/><h2>Your sky report starts here</h2><p>Share your location to load local weather conditions. You can choose not to share it and still use the observing guides elsewhere in OrbitAtlas.</p></section>}
     <section className="sky-caveat"><div><span>WHAT THIS REPORT CAN — AND CANNOT — TELL YOU</span><p>Cloud cover, visibility and precipitation are weather indicators, not a guarantee that stars or planets will be visible. This report does not measure light pollution, haze, Moon glare, horizon obstructions or atmospheric seeing. Forecasts can change; check the sky directly before travelling.</p></div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather data by Open-Meteo <ArrowUpRight size={15}/></a></section>
   </main>;
