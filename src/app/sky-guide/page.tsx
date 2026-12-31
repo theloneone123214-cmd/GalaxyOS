@@ -64,6 +64,7 @@ export default function SkyGuidePage() {
   const [error, setError] = useState("");
   const [place, setPlace] = useState("");
   const [moon, setMoon] = useState<MoonReport | null>(null);
+  const [forecastDay, setForecastDay] = useState(0);
   useEffect(() => { setMoon(moonReport(new Date())); }, []);
 
   const locate = () => {
@@ -97,13 +98,13 @@ export default function SkyGuidePage() {
   const observingScore = conditions && moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.current.cloud_cover * 0.65 - Math.min(conditions.current.precipitation * 12, 20) - (conditions.current.visibility < 10000 ? 12 : 0) - moon.illumination * 18))) : null;
   const observingAdvice = observingScore === null ? null : observingScore >= 75 ? "Promising conditions" : observingScore >= 50 ? "Mixed conditions" : "Challenging conditions";
   const hourly = conditions && currentHour >= 0
-    ? conditions.hourly.time.slice(currentHour, currentHour + 6).map((time, i) => ({
+    ? conditions.hourly.time.map((time, i) => ({
       time,
-      cloud: conditions.hourly.cloud_cover[currentHour + i],
-      rain: conditions.hourly.precipitation_probability[currentHour + i],
-      visibility: conditions.hourly.visibility[currentHour + i],
-      score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[currentHour + i] * 0.65 - conditions.hourly.precipitation_probability[currentHour + i] * 0.12 - (conditions.hourly.visibility[currentHour + i] < 10000 ? 12 : 0) - moon.illumination * 18))) : null
-    }))
+      cloud: conditions.hourly.cloud_cover[i],
+      rain: conditions.hourly.precipitation_probability[i],
+      visibility: conditions.hourly.visibility[i],
+      score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[i] * 0.65 - conditions.hourly.precipitation_probability[i] * 0.12 - (conditions.hourly.visibility[i] < 10000 ? 12 : 0) - moon.illumination * 18))) : null
+    })).filter(hour => hour.time >= conditions.hourly.time[currentHour] && new Date(hour.time).getDate() === new Date(conditions.hourly.time[currentHour]).getDate() + forecastDay).slice(0, 12)
     : [];
 
   return <main id="main-content" className="universe-page sky-guide-page">
@@ -154,7 +155,7 @@ export default function SkyGuidePage() {
       </section>}
       <section className="sky-hourly">
         <div className="sky-section-head"><div><span>THE NEXT FEW HOURS</span><h2>Watch the cloud cover</h2></div><small>HOURLY FORECAST</small></div>
-        <div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small><small className="sky-hour-score">{hour.score === null ? "—" : `${hour.score}/100`} outlook</small></article>)}</div>
+        <div className="sky-forecast-tabs"><button type="button" className={forecastDay===0?"active":""} onClick={()=>setForecastDay(0)}>Remaining today</button><button type="button" className={forecastDay===1?"active":""} onClick={()=>setForecastDay(1)}>Tomorrow</button></div><div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small><small className="sky-hour-score">{hour.score === null ? "—" : `${hour.score}/100`} outlook</small></article>)}</div>{hourly.length===0&&<p className="sky-twilight-note">No hourly data is available for this period from the current forecast response.</p>}
       </section>
     </>}
     {moon && <section className="sky-moon">
