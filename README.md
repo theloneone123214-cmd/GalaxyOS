@@ -13,11 +13,16 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 - **Sky & Satellites** — understand orbit types, satellite categories and observing resources.
 - **Astronomy Events** — learn about eclipses, meteor showers, planetary pairings and the Moon.
 - **Learning Hub** — introductory lessons, glossary and knowledge quiz.
+- **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
 - **About, Contact, Privacy and Terms** — project information and feedback route.
 
 ## Technology
 
 Next.js App Router, React, TypeScript, CSS and Lucide icons.
+
+## NASA APOD configuration
+
+The APOD server route uses `NASA_API_KEY` when configured and falls back to NASA’s shared `DEMO_KEY` for basic testing. The demo key is rate-limited. For regular use, create a key at https://api.nasa.gov/ and set `NASA_API_KEY` in the server environment; never expose it in a `NEXT_PUBLIC_` variable.
 
 ## Run locally
 
