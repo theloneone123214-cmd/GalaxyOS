@@ -11,6 +11,7 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 - **Deep Space** — learn about stars, nebulae, galaxies and exoplanets.
 - **Missions** — browse selected NASA, ESA and ISRO missions.
 - **Sky & Satellites** — understand orbit types, satellite categories and observing resources.
+- **Live ISS Tracker** — calculate the International Space Station’s current sub-satellite position and 90-minute projected ground track from CelesTrak orbital elements using SGP4. Orbital elements are cached in line with CelesTrak’s two-hour refresh guidance.
 - **Astronomy Events** — learn about eclipses, meteor showers, planetary pairings and the Moon.
 - **Learning Hub** — introductory lessons, glossary and knowledge quiz.
 - **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
@@ -51,7 +52,7 @@ GitHub Actions runs the TypeScript check before building the website on pushes t
 
 ## Scientific integrity and current limitations
 
-The current guides contain curated educational information, not live astronomical or satellite telemetry. Sky Conditions uses live weather and solar-twilight services when location is explicitly shared; Moon phase and illumination are approximate calculations, not precision ephemerides. Space Weather uses public NOAA SWPC feeds; Kp is a global geomagnetic index, not a local aurora forecast. Mission statuses and event details may change. Follow the linked official agencies and primary sources for current information. Conceptual diagrams may simplify scale, motion or appearance and are labelled where relevant.
+The current guides contain curated educational information, not live astronomical or satellite telemetry. The ISS tracker is the exception: it calculates a live position and projected ground track from cached public orbital elements using SGP4, but is not a precision navigation or location-specific visibility service. Sky Conditions uses live weather and solar-twilight services when location is explicitly shared; Moon phase and illumination are approximate calculations, not precision ephemerides. Space Weather uses public NOAA SWPC feeds; Kp is a global geomagnetic index, not a local aurora forecast. Mission statuses and event details may change. Follow the linked official agencies and primary sources for current information. Conceptual diagrams may simplify scale, motion or appearance and are labelled where relevant.
 
 The newsletter preview is not connected to a mailing service. There is no user account or personal dashboard feature at this stage. The sitemap and production canonical domain should be configured once a real hosting domain is selected.
 
