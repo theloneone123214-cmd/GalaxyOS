@@ -19,14 +19,14 @@ export default function ExperiencePage() {
  const [search,setSearch]=useState("");
  const [searchOpen,setSearchOpen]=useState(false);
  const [helpOpen,setHelpOpen]=useState(false);
- const selected=useMemo(()=>BODIES.find(body=>body.id===selectedId)??BODIES[0],[selectedId]);
+ const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;\n const selected=useMemo(()=>BODIES.find(body=>body.id===parentId)??BODIES[0],[parentId]);\n const selectedMoon=selected.moons?.find(moon=>selectedId.endsWith(`:${moon.name}`));
  const matches=BODIES.filter(body=>body.name.toLowerCase().includes(search.toLowerCase()));
- const goBack=()=>{if(selectedId!=="sun")setSelectedId("sun");else window.location.href="/";};
+ const goBack=()=>{if(selectedId.includes(":"))setSelectedId(parentId);else if(selectedId!=="sun")setSelectedId("sun");else window.location.href="/";};
  return <main className="immersive-shell">
   <div className="universe-viewport"><UniverseCanvas selectedId={selectedId} onSelect={id=>{setSelectedId(id);setPanelOpen(true);}} speed={paused?0:speed}/></div>
   <header className="immersive-topbar">
    <Link href="/" className="immersive-brand"><span className="brand-orbit">◉</span><span>ORBITATLAS<small>THE LIVING UNIVERSE</small></span></Link>
-   <div className="immersive-location"><span className="live-dot"/> SOL SYSTEM <b>/</b> {selected.name.toUpperCase()}</div>
+   <div className="immersive-location"><span className="live-dot"/> SOL SYSTEM <b>/</b> {selected.name.toUpperCase()}{selectedMoon?` / ${selectedMoon.name.toUpperCase()}`:""}</div>
    <div className="immersive-tools">
     <button aria-label="Search celestial objects" onClick={()=>setSearchOpen(!searchOpen)}><Search size={18}/></button>
     <button aria-label="How to explore" onClick={()=>setHelpOpen(!helpOpen)}><CircleHelp size={18}/></button>
@@ -40,14 +40,14 @@ export default function ExperiencePage() {
   </div>
   {panelOpen && <aside className="cosmic-info-panel">
    <div className="panel-head"><div><span>CELESTIAL OBJECT / PROFILE</span><small>{selected.kind}</small></div><button onClick={()=>setPanelOpen(false)} aria-label="Close information panel"><X size={18}/></button></div>
-   <div className="panel-title-row"><div className="object-swatch" style={{background:selected.color,boxShadow:`0 0 28px ${selected.color}77`}}/><div><h1>{selected.name}</h1><span>{selected.id==="sun"?"OUR STAR":selected.kind.toUpperCase()}</span></div></div>
-   <p className="object-description">{selected.description}</p>
-   <div className="object-facts">{selected.facts.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+   <div className="panel-title-row"><div className="object-swatch" style={{background:selected.color,boxShadow:`0 0 28px ${selected.color}77`}}/><div><h1>{selectedMoon?.name??selected.name}</h1><span>{selectedMoon?"NATURAL SATELLITE":selected.id==="sun"?"OUR STAR":selected.kind.toUpperCase()}</span></div></div>
+   <p className="object-description">{selectedMoon?`${selectedMoon.name} is a natural satellite of ${selected.name}. Explore its orbit around its parent world; its displayed path and size are illustrative.`:selected.description}</p>
+   <div className="object-facts">{(selectedMoon?[["Parent world",selected.name],["Object type","Natural satellite"],["Model radius",`${selectedMoon.radius} scene units`],["Orbit","Illustrative path"]] as [string,string][]:selected.facts).map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
    {selected.moons?.length ? <div className="moon-section"><div className="moon-section-head"><span>KNOWN MOONS IN THIS VIEW</span><small>{selected.moons.length} shown</small></div><div className="moon-list">{selected.moons.map(moon=><div key={moon.name}><i style={{background:moon.color}}/><span>{moon.name}</span></div>)}</div><p>Moon paths and sizes are illustrative, not to scale. The full moon catalogue is larger for some worlds.</p></div>:null}
    <div className="panel-footer"><Sparkles size={14}/> SELECT ANOTHER OBJECT TO CONTINUE YOUR JOURNEY</div>
   </aside>}
   {!panelOpen && <button className="reopen-panel" onClick={()=>setPanelOpen(true)}> <SlidersHorizontal size={16}/> Object info</button>}
-  {searchOpen && <div className="cosmic-search"><div><Search size={17}/><input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Find a planet or star…"/><button onClick={()=>{setSearchOpen(false);setSearch("");}}><X size={17}/></button></div>{matches.map(body=><button key={body.id} onClick={()=>{setSelectedId(body.id);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{body.name}</span><small>{body.kind}</small></button>)}</div>}
+  {searchOpen && <div className="cosmic-search"><div><Search size={17}/><input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Find a planet or moon…"/><button onClick={()=>{setSearchOpen(false);setSearch("");}}><X size={17}/></button></div>{matches.map(body=><button key={body.id} onClick={()=>{setSelectedId(body.id);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{body.name}</span><small>{body.kind}</small></button>)}{BODIES.flatMap(body=>(body.moons??[]).filter(moon=>moon.name.toLowerCase().includes(search.toLowerCase())).map(moon=><button key={`${body.id}:${moon.name}`} onClick={()=>{setSelectedId(`${body.id}:${moon.name}`);setPanelOpen(true);setSearchOpen(false);setSearch("");}}><span>{moon.name}</span><small>Moon of {body.name}</small></button>))}</div>}
   {helpOpen && <div className="cosmic-help"><button onClick={()=>setHelpOpen(false)}><X size={17}/></button><strong>Explore at your own pace</strong><p>Drag the scene to look around. Pinch with two fingers or use the controls to zoom. Tap a planet or the Sun to travel closer and open its field notes. Select Back to return to the Sun.</p></div>}
   <div className="immersive-disclaimer">ILLUSTRATIVE 3D MODEL · ORBITS, SIZES AND DISTANCES ARE COMPRESSED FOR EXPLORATION</div>
  </main>;
