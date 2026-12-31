@@ -19,15 +19,27 @@ export async function GET(request: NextRequest) {
 
   try {
     const [response, twilightResponse] = await Promise.all([
-      fetch(url, { next: { revalidate: 900 } }),
-      fetch(`https://api.sunrise-sunset.org/json?lat=${lat}&lng=${lon}&formatted=0`, { next: { revalidate: 21600 } }).catch(() => null)
+      fetch(url, { next: { revalidate: 900 }, signal: AbortSignal.timeout(10000) }),
+      fetch(`https://api.sunrise-sunset.org/json?lat=${lat}&lng=${lon}&formatted=0`, {
+        next: { revalidate: 21600 },
+        signal: AbortSignal.timeout(8000)
+      }).catch(() => null)
     ]);
     if (!response.ok) {
       return NextResponse.json({ error: "The weather service is temporarily unavailable. Please try again." }, { status: 502 });
     }
-    const data = await response.json();
-    if (!data?.current || !Array.isArray(data?.hourly?.time)) {
-      return NextResponse.json({ error: "The weather service returned incomplete conditions." }, { status: 502 });
+    const data: unknown = await response.json();
+    const record = data && typeof data === "object" ? data as Record<string, unknown> : null;
+    const current = record?.current && typeof record.current === "object" ? record.current as Record<string, unknown> : null;
+    const hourlyData = record?.hourly && typeof record.hourly === "object" ? record.hourly as Record<string, unknown> : null;
+    const requiredCurrent = ["temperature_2m", "relative_humidity_2m", "apparent_temperature", "precipitation", "cloud_cover", "visibility", "wind_speed_10m"];
+    const requiredHourly = ["cloud_cover", "precipitation_probability", "visibility"];
+    const validCurrent = !!current && typeof current.time === "string" && requiredCurrent.every(key => typeof current[key] === "number" && Number.isFinite(current[key]));
+    const times = hourlyData?.time;
+    const validHourly = Array.isArray(times) && times.length > 0 && times.every(value => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) &&
+      requiredHourly.every(key => Array.isArray(hourlyData?.[key]) && (hourlyData[key] as unknown[]).length === times.length && (hourlyData[key] as unknown[]).every(value => typeof value === "number" && Number.isFinite(value)));
+    if (!validCurrent || !validHourly || typeof record?.timezone !== "string") {
+      return NextResponse.json({ error: "The weather service returned incomplete or invalid conditions." }, { status: 502 });
     }
     let twilight = null;
     if (twilightResponse?.ok) {
@@ -46,14 +58,14 @@ export async function GET(request: NextRequest) {
       }
     }
     return NextResponse.json({
-      timezone: data.timezone,
+      timezone: record.timezone,
       twilight,
-      current: data.current,
+      current,
       hourly: {
-        time: data.hourly.time,
-        cloud_cover: data.hourly.cloud_cover,
-        precipitation_probability: data.hourly.precipitation_probability,
-        visibility: data.hourly.visibility
+        time: times,
+        cloud_cover: hourlyData.cloud_cover,
+        precipitation_probability: hourlyData.precipitation_probability,
+        visibility: hourlyData.visibility
       },
       fetched_at: new Date().toISOString()
     }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800" } });
