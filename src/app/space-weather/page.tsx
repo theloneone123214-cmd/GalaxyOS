@@ -11,6 +11,7 @@ type SpaceWeather = {
   forecast: ForecastPoint[];
   solarWind: { speed: number; time: string | null } | null;
   scales: Record<string, { DateStamp?: string; TimeStamp?: string; G?: { Scale?: string | null; Text?: string | null }; R?: { Scale?: string | null; Text?: string | null }; S?: { Scale?: string | null; Text?: string | null } }> | null;
+  warnings?: string[];
   fetched_at: string;
 };
 
@@ -54,14 +55,15 @@ export default function SpaceWeatherPage() {
     </section>
     {loading && !data && <div className="space-weather-loading" role="status">Connecting to NOAA space-weather data…</div>}
     {data && <>
+      {data.warnings && data.warnings.length > 0 && <div className="space-weather-warning" role="status"><ShieldAlert size={16}/><div><strong>Partial data availability</strong><p>{data.warnings.join(" ")}</p>Available NOAA feeds are still shown below.</div></div>}
       <section className="space-weather-overview">
         <article className="space-kp-card">
           <div className="space-card-eyebrow"><Activity size={16}/> PLANETARY K-INDEX <span>Latest reported</span></div>
-          {latest ? <><div className="space-kp-value">{latest.Kp.toFixed(2)}<small>/ 9</small></div><h2>{stormLevel(latest.Kp)}</h2><p>{kpContext(latest.Kp)}</p><small className="space-data-time">Index interval: {formatTime(latest.time_tag)}</small></> : <p>No valid K-index data is currently available.</p>}
+          {latest ? <><div className="space-kp-value">{latest.Kp.toFixed(2)}<small>/ 9</small></div><h2>{stormLevel(latest.Kp)}</h2><p>{kpContext(latest.Kp)}</p><small className="space-data-time">Index interval: {formatTime(latest.time_tag)} UTC</small></> : <p>No valid K-index data is currently available.</p>}
         </article>
         <article className="space-wind-card">
           <div className="space-card-eyebrow"><Waves size={16}/> SOLAR-WIND SPEED</div>
-          {data.solarWind ? <><div className="space-wind-value">{data.solarWind.speed.toLocaleString()}<small> km/s</small></div><p>Measured near the Earth–Sun L1 region and reported by NOAA’s data service.</p><small className="space-data-time">{data.solarWind.time ? formatTime(data.solarWind.time) : "Timestamp unavailable"}</small></> : <p>Solar-wind speed is currently unavailable.</p>}
+          {data.solarWind ? <><div className="space-wind-value">{data.solarWind.speed.toLocaleString()}<small> km/s</small></div><p>Measured near the Earth–Sun L1 region and reported by NOAA’s data service.</p><small className="space-data-time">{data.solarWind.time ? `Measurement: ${formatTime(data.solarWind.time)}` : "Timestamp unavailable"}</small></> : <p>Solar-wind speed is currently unavailable.</p>}
         </article>
         <article className="space-scales-card">
           <div className="space-card-eyebrow"><ShieldAlert size={16}/> NOAA SPACE-WEATHER SCALES</div>
@@ -83,7 +85,7 @@ export default function SpaceWeatherPage() {
         <article><Globe2/><h3>What does Kp tell us?</h3><p>The planetary Kp index summarizes geomagnetic disturbance on a 0–9 scale over three-hour intervals. Kp 5 and above corresponds to NOAA G-scale geomagnetic storm levels.</p></article>
         <article><Satellite/><h3>Why should we care?</h3><p>Geomagnetic storms can affect spacecraft operations, radio propagation, navigation and power systems. Aurora visibility is only one possible effect—and depends on geographic location.</p></article>
       </section>
-      <div className="space-weather-footnote"><p><strong>Interpretation matters.</strong> Kp is a global geomagnetic index, not a local aurora forecast. A high Kp value does not guarantee visible aurora at your location. NOAA’s scales describe potential impacts, not a prediction that every listed impact will occur.</p><p>Data retrieved {new Date(data.fetched_at).toLocaleString()}. Values can be revised by the source. Solar-wind speed is a single latest summary value; it is not a complete solar-wind analysis.</p></div>
+      <div className="space-weather-footnote"><p><strong>Interpretation matters.</strong> Kp is a global geomagnetic index, not a local aurora forecast. A high Kp value does not guarantee visible aurora at your location. NOAA’s scales describe potential impacts, not a prediction that every listed impact will occur.</p><p>Data retrieved {new Date(data.fetched_at).toLocaleString()}. Individual measurement timestamps above are the authoritative freshness reference; feeds can update at different intervals and values can be revised by the source. Solar-wind speed is a single latest summary value; it is not a complete solar-wind analysis.</p></div>
     </>}
     <section className="space-weather-links"><a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA Space Weather Prediction Center <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noreferrer">About the planetary K-index <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/noaa-scales-explanation" target="_blank" rel="noreferrer">NOAA space-weather scales <ArrowUpRight size={14}/></a></section>
   </main>;
