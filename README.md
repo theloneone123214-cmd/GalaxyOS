@@ -22,7 +22,7 @@ Next.js App Router, React, TypeScript, CSS and Lucide icons.
 
 ## NASA APOD configuration
 
-The APOD server route uses `NASA_API_KEY` when configured and falls back to NASA’s shared `DEMO_KEY` for basic testing. The demo key is rate-limited. For regular use, create a key at https://api.nasa.gov/ and set `NASA_API_KEY` in the server environment; never expose it in a `NEXT_PUBLIC_` variable.
+The APOD server route uses NASA’s current APOD Basic WordPress JSON endpoint. It does not require an API key. NASA’s legacy `api.nasa.gov/planetary/apod` endpoint was retired in December 2026; this project uses the replacement service and its dated-entry route.
 
 ## Run locally
 
