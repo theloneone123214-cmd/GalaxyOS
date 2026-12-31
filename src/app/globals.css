@@ -744,3 +744,26 @@
 @media(max-width:760px){.cosmic-entry{padding:0 20px}.entry-header{height:62px}.entry-edition{font-size:7px;letter-spacing:.7px}.entry-hero{min-height:calc(100svh - 126px);display:flex;flex-direction:column;justify-content:center;align-items:stretch}.entry-copy{padding:54px 0 0}.entry-copy h1{font-size:clamp(43px,12vw,66px);margin:23px 0 17px}.entry-copy>p{font-size:13px;max-width:390px}.entry-planet-scene{height:42svh;min-height:240px;max-height:390px;margin-top:-5px}.entry-planet{width:min(58vw,300px)}.entry-footer{height:64px;font-size:7px;letter-spacing:.6px}.entry-footer>span:last-child{display:none}.immersive-topbar{height:58px;padding:0 13px}.immersive-brand{font-size:10px}.immersive-location{font-size:7px;letter-spacing:.6px;gap:5px}.immersive-tools button{width:32px;height:32px}.immersive-hint{top:68px;font-size:7px;letter-spacing:.55px;gap:5px}.cosmic-info-panel{top:auto;bottom:76px;right:10px;transform:none;width:min(300px,calc(100vw - 20px));max-height:48svh;padding:14px}.panel-title-row{margin:14px 0 9px}.panel-title-row h1{font-size:22px}.object-description{font-size:10px;margin-bottom:11px}.object-facts div{padding:7px}.object-facts span{font-size:8px}.object-facts strong{font-size:9px}.moon-section{margin-top:12px}.panel-footer{margin-top:12px;padding-top:9px;font-size:6px}.immersive-bottom-controls{left:10px;bottom:12px;gap:6px}.immersive-bottom-controls>button,.time-controls{height:38px;padding:0 9px;gap:5px}.time-controls span{font-size:7px}.time-controls select{font-size:9px}.immersive-disclaimer{display:none}.reopen-panel{right:10px;bottom:12px}.cosmic-search{top:65px;right:10px;width:calc(100vw - 20px)}}
 @media(max-width:390px){.immersive-location{display:none}.cosmic-info-panel{max-height:44svh}.entry-footer{font-size:6px}.entry-footer a{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.entry-planet,.entry-moon,.loading-orbit{animation:none}.enter-universe{transition:none}}
+
+
+/* Source-linked deep-space object catalogue */
+.deep-catalogue{width:min(1160px,calc(100% - 64px));margin:0 auto;padding:76px 0 88px;border-top:1px solid var(--line)}
+.catalogue-intro{max-width:720px;color:#9eacc0;font-size:12px;line-height:1.85;margin:18px 0 24px}
+.catalogue-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.catalogue-card{min-width:0;min-height:150px;text-align:left;padding:16px 13px;background:#0d1726;border:1px solid #26394f;color:var(--text);display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:pointer}
+.catalogue-card.active,.catalogue-card:hover{border-color:#8ec8ff;background:#14243a}
+.catalogue-card small,.catalogue-profile label{font:9px 'DM Mono',monospace;letter-spacing:1px;color:#8ebce4}
+.catalogue-card b{font:500 16px Manrope,sans-serif}
+.catalogue-card span{font-size:10px;color:#9eacc0;line-height:1.5}
+.catalogue-card i{font-style:normal;font:9px 'DM Mono',monospace;color:#c3d5e8;margin-top:auto}
+.catalogue-profile{margin-top:12px;padding:25px;background:linear-gradient(120deg,#14253a,#0c1726 75%);border:1px solid #30465f;display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.catalogue-profile h3{font:500 27px Manrope;margin:8px 0}
+.catalogue-profile p{max-width:530px;color:#aab9ca;font-size:12px;line-height:1.85;margin:0}
+.catalogue-profile dl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0}
+.catalogue-profile dl div{border-left:1px solid #54708d;padding-left:12px}
+.catalogue-profile dt{font:8px 'DM Mono',monospace;color:#8ca3bb;text-transform:uppercase;letter-spacing:.7px}
+.catalogue-profile dd{margin:5px 0 0;font-size:11px;color:#e1ebf6}
+.catalogue-profile>a{grid-column:1/-1;display:inline-flex;align-items:center;gap:8px;color:#c3def8;font-size:10px}
+.catalogue-note{max-width:850px;color:#778ba3;font-size:10px;line-height:1.8;margin:17px 0 0}
+@media(max-width:850px){.catalogue-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.deep-catalogue{width:calc(100% - 40px);padding:58px 0}.catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogue-card{min-height:140px}.catalogue-profile{grid-template-columns:1fr;padding:19px}.catalogue-profile dl{grid-template-columns:1fr 1fr}.catalogue-profile>a{grid-column:auto}}
