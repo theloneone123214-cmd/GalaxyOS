@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   url.searchParams.set("longitude", String(lon));
   url.searchParams.set("current", "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,cloud_cover,visibility,wind_speed_10m");
   url.searchParams.set("hourly", "cloud_cover,precipitation_probability,visibility");
-  url.searchParams.set("forecast_days", "1");
+  url.searchParams.set("forecast_days", "2");
   url.searchParams.set("timezone", "auto");
 
   try {
