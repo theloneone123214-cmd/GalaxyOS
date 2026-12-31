@@ -536,3 +536,7 @@
 @media(max-width:600px){.sky-planner{padding:18px}.sky-planner-result{align-items:flex-start;gap:14px}.sky-planner-score{width:70px;height:70px;flex-basis:70px;padding-top:18px}.sky-planner-score strong{font-size:27px}.sky-target-guidance{grid-template-columns:1fr}}
 
 .sky-hour-grid .sky-hour-score{margin-top:4px;padding:4px 6px;border-radius:4px;background:#17324b;color:#b9dcfb;font:9px 'DM Mono',monospace}
+
+.sky-forecast-tabs{display:flex;gap:8px;margin:0 0 15px}
+.sky-forecast-tabs button{border:1px solid #344c66;background:#0b1522;color:#9fb3c9;border-radius:5px;padding:8px 12px;font-size:10px;cursor:pointer}
+.sky-forecast-tabs button.active{background:#d7eaff;color:#0b1524;border-color:#d7eaff;font-weight:700}
