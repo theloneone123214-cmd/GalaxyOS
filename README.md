@@ -16,7 +16,7 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 - **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
 - **Sky Conditions** — opt-in local cloud cover, visibility, precipitation and hourly outlook from Open-Meteo; sunrise, sunset and twilight times; plus an approximate Moon phase and target-aware observing indicator.
 - **Dark Skies** — an interactive Bortle 1–9 guide to light pollution, skyglow, observing expectations and practical night-vision tips. It does not claim to measure a visitor’s local sky brightness.
-- **Space Weather** — live NOAA SWPC planetary K-index observations and outlook, latest solar-wind speed and official geomagnetic/radio/radiation scale snapshot. Data is validated and cached briefly; the page preserves observed, estimated and predicted labels.
+- **Space Weather** — live NOAA SWPC planetary K-index observations and outlook, latest solar-wind speed, official geomagnetic/radio/radiation scale snapshot and recent NOAA bulletins. Feeds fail independently so a partial upstream outage does not hide available data. Data is validated and cached briefly; the page preserves observed, estimated and predicted labels.
 - **About, Contact, Privacy and Terms** — project information and feedback route.
 
 ## Technology
