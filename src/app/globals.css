@@ -498,3 +498,14 @@
 .sky-caveat p{max-width:690px;color:#9eafc2;font-size:12px;line-height:1.7;margin:8px 0 0}.sky-caveat a{display:inline-flex;align-items:center;gap:7px;color:#9bd0ff;font-size:11px;white-space:nowrap}
 @media(max-width:700px){.sky-guide-hero h1{letter-spacing:-1.5px}.sky-metrics{grid-template-columns:repeat(2,1fr)}.sky-hour-grid{grid-template-columns:repeat(3,1fr)}.sky-caveat{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.sky-spin{animation:none}}
+
+
+/* Local twilight and dark-sky planning */
+.sky-twilight{width:min(980px,calc(100% - 48px));margin:0 auto 30px;padding:23px;border:1px solid #8fb7dc25;border-radius:12px;background:linear-gradient(145deg,#101f32,#0c1725)}
+.sky-twilight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sky-twilight-grid article{min-height:112px;padding:16px;border:1px solid #8fb7dc22;border-radius:8px;background:#0b1522;display:flex;flex-direction:column;gap:6px}
+.sky-twilight-grid article span{font-size:11px;color:#9db4cc}
+.sky-twilight-grid article strong{font:700 21px Manrope,sans-serif;color:#edf3fc}
+.sky-twilight-grid article small{font-size:10px;color:#8095ad}
+.sky-twilight-note{margin:16px 0 0;color:#8fa3ba;font-size:11px;line-height:1.7}
+@media(max-width:700px){.sky-twilight{padding:17px}.sky-twilight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
