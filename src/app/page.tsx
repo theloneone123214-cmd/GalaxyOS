@@ -15,7 +15,7 @@ const planets = [
 const paths = [
   {n:"01",title:"Solar System",tag:"PLANETARY NEIGHBOURHOOD",desc:"Meet the worlds orbiting our star, from rocky planets to distant ice giants.",icon:Orbit,href:"/solar-system"},
   {n:"02",title:"Deep Space",tag:"BEYOND THE SUN",desc:"Travel through star-forming nebulae, galaxies and worlds around other stars.",icon:Sparkles,href:"/deep-space"},
-  {n:"03",title:"Missions",tag:"HUMANITY OUT THERE",desc:"Follow the spacecraft and observatories expanding our cosmic perspective.",icon:Rocket,href:"#missions"},
+  {n:"03",title:"Missions",tag:"HUMANITY OUT THERE",desc:"Follow the spacecraft and observatories expanding our cosmic perspective.",icon:Rocket,href:"/missions"},
   {n:"04",title:"Sky & Satellites",tag:"ABOVE OUR HEADS",desc:"Understand the objects and observatories moving around our planet.",icon:Satellite,href:"#missions"}
 ];
 export default function Home(){
