@@ -91,3 +91,42 @@
 .deep-next-link>span{display:grid;grid-template-columns:30px 1fr;gap:5px 12px;align-items:center}.deep-next-link>span svg{grid-row:span 2;color:#9fc9ef}.deep-next-link b{font:500 14px Manrope}.deep-next-link small{grid-column:2;color:#8fa3ba;font-size:10px}
 @media(max-width:760px){.deep-hero{height:570px}.deep-hero-content{width:calc(100% - 40px);padding-top:110px}.deep-hero h1{font-size:54px;letter-spacing:-2.5px}.deep-hero-content>p{font-size:12px}.deep-hero-stats{gap:13px;flex-wrap:wrap;font-size:8px}.deep-hero-note{display:none}.deep-intro,.deep-next{width:calc(100% - 40px);grid-template-columns:1fr;gap:20px;padding:62px 0}.deep-intro h2,.deep-next h2{font-size:35px}.cosmos-explorer{padding:60px 20px}.cosmos-heading{align-items:flex-start;flex-direction:column;gap:12px}.cosmos-heading h2{font-size:29px}.cosmos-layout{grid-template-columns:1fr}.cosmos-tabs{display:grid;grid-template-columns:repeat(2,1fr)}.cosmos-tab{grid-template-columns:18px 1fr 14px;gap:7px;padding:13px 10px}.cosmos-tab>svg:first-of-type{display:none}.cosmos-tab b{font-size:12px}.cosmos-visual{height:220px}.cosmos-detail-copy{padding:23px}.cosmos-detail-copy h3{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.cosmos-tab{transition:none}}
+
+
+/* Dedicated Missions field guide */
+.missions-page{min-height:100vh;background:radial-gradient(ellipse at 75% 18%,#182941,#080d17 60%);color:var(--text)}
+.missions-hero{height:560px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#080d17}
+.missions-hero-art{position:absolute;inset:0;background:linear-gradient(90deg,#080d17 0%,#080d17ed 34%,#080d1755 75%,#080d1720),linear-gradient(0deg,#080d17 0%,transparent 40%),url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=2000&q=90') center/cover}
+.missions-hero-inner{position:relative;width:min(1160px,calc(100% - 64px));margin:auto;padding-top:120px}
+.missions-hero h1{font:500 clamp(52px,7vw,84px)/1.05 Manrope;letter-spacing:-4px;margin:22px 0}
+.missions-hero h1 em,.mission-principles h2 em{font-style:normal;color:#a9c9ed}
+.missions-hero-inner>p{max-width:510px;color:#b3c2d4;font-size:14px;line-height:1.9}
+.missions-hero-meta{display:flex;gap:24px;margin-top:35px;color:#8ba5c1;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.missions-hero-note{position:absolute;right:28px;bottom:30px;writing-mode:vertical-rl;color:#91a3b9;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.agency-section{width:min(1160px,calc(100% - 64px));margin:auto;padding:72px 0 78px}
+.agency-heading,.catalog-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}
+.agency-heading label,.catalog-heading label,.mission-principles label{font:10px 'DM Mono',monospace;letter-spacing:1.4px;color:#8ebce4}
+.agency-heading h2,.catalog-heading h2{font:500 32px Manrope;margin:9px 0 0}
+.agency-heading>span,.catalog-heading>span{font:8px 'DM Mono',monospace;color:#7f94ad;letter-spacing:1px}
+.agency-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.agency-card{min-height:170px;padding:23px;border:1px solid #2b4059;background:linear-gradient(135deg,#14253b,#0d1726);display:flex;justify-content:space-between;align-items:flex-start;transition:border-color .2s,transform .2s}
+.agency-card:hover{border-color:#82acd1;transform:translateY(-3px)}
+.agency-card small{color:#839bb5;font:9px 'DM Mono',monospace;letter-spacing:1px}.agency-card h3{font:600 26px Manrope;margin:12px 0 3px}.agency-card p{font-size:10px;color:#a0b1c5;margin:0;max-width:230px;line-height:1.6}.agency-card>svg{color:#a5c9e9}.agency-nasa h3{color:#d5eaff}.agency-esa h3{color:#b5d4fa}.agency-isro h3{color:#f0d2a7}
+.mission-catalog{padding:76px max(32px,calc((100vw - 1160px)/2)) 88px;background:#0b1220;border-block:1px solid var(--line)}
+.catalog-heading{margin-bottom:28px}.catalog-heading h2{font-size:36px}.catalog-heading p{color:#9eafc3;font-size:12px;margin:8px 0 0}
+.mission-filters{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;margin-bottom:22px}
+.mission-search{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #2b4059;background:#101c2c;color:#8fa6c0}.mission-search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#e6f0fb;font-size:11px}.mission-search input::placeholder{color:#71849b}
+.agency-filter{display:flex;gap:4px;flex-wrap:wrap}.agency-filter button{border:1px solid #2b4059;background:#101b2b;color:#94a8bf;padding:9px 10px;font-size:9px;cursor:pointer}.agency-filter button.active{background:#d8eaff;color:#0d1a2a;border-color:#d8eaff}
+.status-filter{display:flex;align-items:center;gap:8px;color:#8097b1;font:8px 'DM Mono',monospace;letter-spacing:1px}.status-filter select{background:#101b2b;border:1px solid #2b4059;color:#c4d5e8;padding:9px;font-size:10px}
+.mission-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mission-card{padding:20px;border:1px solid #273a51;background:linear-gradient(145deg,#14243a,#0e1827);min-height:280px;display:flex;flex-direction:column;align-items:flex-start}
+.mission-card-top{width:100%;display:flex;justify-content:space-between;align-items:center}.mission-agency-pill,.mission-status{font:8px 'DM Mono',monospace;letter-spacing:.8px;padding:5px 8px;border:1px solid #506681;color:#bdd5ed}.mission-agency-pill.nasa{border-color:#496a9a;color:#a9c7f1}.mission-agency-pill.esa{border-color:#4e7590;color:#a9d7ed}.mission-agency-pill.isro{border-color:#8b704d;color:#e6c59a}
+.mission-status{border-color:#354b62;color:#91a5ba}.mission-status.operating{color:#9ad7bd;border-color:#477c69}.mission-status.en-route{color:#a9c8ee;border-color:#506d91}.mission-status.completed{color:#b5a9c8;border-color:#61556f}
+.mission-card-icon{width:42px;height:42px;margin:23px 0 15px;border:1px solid #46617e;border-radius:50%;display:grid;place-items:center;color:#b4d4f2}.mission-sun-glyph{font-size:25px;color:#b4d4f2}
+.mission-card>label{font:8px 'DM Mono',monospace;letter-spacing:1px;color:#829ab4}.mission-card h3{font:500 18px Manrope;margin:8px 0}.mission-card p{font-size:11px;line-height:1.8;color:#9eafc3;margin:0 0 18px;flex:1}.mission-card>a{display:flex;align-items:center;gap:7px;font-size:10px;color:#c0d9f2;border-bottom:1px solid #6b94b95c;padding-bottom:5px}
+.mission-empty{padding:45px;text-align:center;border:1px dashed #344a62;color:#91a5ba;font-size:12px}
+.mission-principles{width:min(1160px,calc(100% - 64px));margin:auto;padding:82px 0;display:grid;grid-template-columns:.8fr 1.2fr;gap:45px;align-items:center}
+.mission-principles h2{font:500 38px/1.2 Manrope;letter-spacing:-1.5px;margin:13px 0}
+.principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.principle-grid article{padding:18px;border:1px solid #293d55;background:#0e1928}.principle-grid svg{color:#9fc5e8}.principle-grid h3{font:500 13px Manrope;margin:15px 0 7px}.principle-grid p{font-size:10px;line-height:1.7;color:#93a7bd;margin:0}
+@media(max-width:900px){.mission-filters{grid-template-columns:1fr 1fr}.mission-search{grid-column:1/-1}.status-filter{justify-self:end}.mission-principles{grid-template-columns:1fr}.principle-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.missions-hero{height:535px}.missions-hero-inner{width:calc(100% - 40px);padding-top:105px}.missions-hero h1{font-size:54px;letter-spacing:-2.5px}.missions-hero-inner>p{font-size:12px}.missions-hero-meta{gap:11px;flex-wrap:wrap;font-size:8px}.missions-hero-note{display:none}.agency-section,.mission-principles{width:calc(100% - 40px);padding:58px 0}.agency-heading,.catalog-heading{align-items:flex-start;gap:12px;flex-direction:column}.agency-heading h2,.catalog-heading h2{font-size:29px}.agency-grid,.mission-cards{grid-template-columns:1fr}.agency-card{min-height:140px}.mission-catalog{padding:58px 20px}.mission-filters{grid-template-columns:1fr}.mission-search{grid-column:auto}.status-filter{justify-self:start}.agency-filter button{font-size:8px;padding:8px}.mission-card{min-height:250px}.principle-grid{grid-template-columns:1fr}.mission-principles h2{font-size:34px}}
