@@ -32,6 +32,7 @@ const searchItems = [
  {title:"Orbits",category:"Sky & Satellites",description:"Learn about low Earth, medium Earth and geostationary orbits.",href:"/sky-satellites",keywords:"LEO MEO GEO altitude satellite"},
  {title:"Satellite types",category:"Sky & Satellites",description:"Communications, navigation, weather and Earth-observation satellites.",href:"/sky-satellites",keywords:"GPS weather imaging science"},
  {title:"International Space Station",category:"Sky & Satellites",description:"Discover the orbiting research laboratory and how to observe it.",href:"/sky-satellites",keywords:"ISS station astronauts spotting"},
+ {title:"Live ISS tracker",category:"Sky & Satellites",description:"Explore the International Space Station’s calculated position and projected ground track.",href:"/iss-tracker",keywords:"live tracking orbital position latitude longitude SGP4 NORAD 25544"},
  {title:"Eclipses",category:"Astronomy Events",description:"Understand solar and lunar eclipses and safe observing.",href:"/astronomy-events",keywords:"Sun Moon shadow total partial"},
  {title:"Meteor showers",category:"Astronomy Events",description:"Learn why meteor showers recur and how to prepare to watch.",href:"/astronomy-events",keywords:"shooting stars radiant meteors"},
  {title:"Planetary pairings",category:"Astronomy Events",description:"See how planets can appear close together in the sky.",href:"/astronomy-events",keywords:"conjunction planets alignment"},
