@@ -14,7 +14,10 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "satellite.js": "^7.2.0",
-    "astronomy-engine": "^2.1.19"
+    "astronomy-engine": "^2.1.19",
+    "three": "^0.180.0",
+    "@react-three/fiber": "^9.3.0",
+    "@react-three/drei": "^10.7.6"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
