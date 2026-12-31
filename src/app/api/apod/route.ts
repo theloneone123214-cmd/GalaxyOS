@@ -6,38 +6,49 @@ const NASA_APOD_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic";
 const FIRST_APOD = "1995-06-16";
 
 function extractMediaUrl(html: string, tag: "img" | "iframe" | "video") {
-  const match = html.match(new RegExp("<" + tag + "\\b[^>]*?src=[\"']([^\"']+)[\"']", "i"));
-  return match?.[1] || "";
+  const tagStart = html.toLowerCase().indexOf("<" + tag);
+  if (tagStart < 0) return "";
+  const tagEnd = html.indexOf(">", tagStart);
+  if (tagEnd < 0) return "";
+  const element = html.slice(tagStart, tagEnd + 1);
+  for (const quote of ['"', "'"]) {
+    const marker = "src=" + quote;
+    const start = element.indexOf(marker);
+    if (start >= 0) {
+      const valueStart = start + marker.length;
+      const valueEnd = element.indexOf(quote, valueStart);
+      if (valueEnd > valueStart) return element.slice(valueStart, valueEnd);
+    }
+  }
+  return "";
 }
 
 function plainText(value: unknown) {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<br\s*\/?\s*>/gi, "\n")
-    .replace(/<\/(p|div|h[1-6])\s*>/gi, "\n\n")
-    .replace(/<[^>]*>/g, "")
+    .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, "\"")
+    .replace(/&quot;/gi, '"')
     .replace(/&#0*39;/gi, "'")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
-    .replace(/\n{3,}/g, "\n\n")
+    .replace(/\s+/g, " ")
     .trim()
-    .replace(/^(Explanation:\s*)/i, "");
+    .replace(/^Explanation:\s*/i, "");
+}
+
+function validDate(value: string) {
+  if (value.length !== 10 || value[4] !== "-" || value[7] !== "-") return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 export async function GET(request: NextRequest) {
   const date = request.nextUrl.searchParams.get("date");
   const today = new Date().toISOString().slice(0, 10);
-  if (date) {
-    const parsed = new Date(date + "T00:00:00Z");
-    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
-      && !Number.isNaN(parsed.getTime())
-      && parsed.toISOString().slice(0, 10) === date;
-    if (!validDate || date < FIRST_APOD || date > today) {
-      return NextResponse.json({ error: "Choose a valid date from June 16, 1995 through today." }, { status: 400 });
-    }
+  if (date && (!validDate(date) || date < FIRST_APOD || date > today)) {
+    return NextResponse.json({ error: "Choose a valid date from June 16, 1995 through today." }, { status: 400 });
   }
 
   const selectedDate = date || today;
