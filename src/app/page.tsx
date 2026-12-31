@@ -40,7 +40,8 @@ const searchItems = [
  {title:"Light-years",category:"Learning Hub",description:"Learn how distance in space lets us look back in time.",href:"/learn",keywords:"distance light time"},
  {title:"How stars shine",category:"Learning Hub",description:"Discover nuclear fusion and the energy inside stars.",href:"/learn",keywords:"plasma nuclear fusion"},
  {title:"Astronomy glossary & quiz",category:"Learning Hub",description:"Look up space terminology and test your understanding.",href:"/learn",keywords:"learn knowledge check vocabulary"},
- {title:"NASA Astronomy Picture of the Day",category:"Daily Discovery",description:"Explore NASA’s daily image or video of the cosmos, with science notes and credits.",href:"/apod",keywords:"APOD NASA image video daily space photo"}
+ {title:"NASA Astronomy Picture of the Day",category:"Daily Discovery",description:"Explore NASA’s daily image or video of the cosmos, with science notes and credits.",href:"/apod",keywords:"APOD NASA image video daily space photo"},
+ {title:"Local sky conditions",category:"Sky Observing",description:"Check cloud cover, visibility and the next few hours before observing.",href:"/sky-guide",keywords:"weather forecast clouds location observing stargazing"}
 ];
 const paths = [
   {n:"01",title:"Solar System",tag:"PLANETARY NEIGHBOURHOOD",desc:"Meet the worlds orbiting our star, from rocky planets to distant ice giants.",icon:Orbit,href:"/solar-system"},
@@ -49,7 +50,8 @@ const paths = [
   {n:"04",title:"Sky & Satellites",tag:"ABOVE OUR HEADS",desc:"Understand the objects and observatories moving around our planet.",icon:Satellite,href:"/sky-satellites"},
   {n:"05",title:"Astronomy Events",tag:"THE SKY IN MOTION",desc:"Prepare for eclipses, meteor showers and remarkable planetary pairings.",icon:Sparkles,href:"/astronomy-events"},
   {n:"06",title:"Learning Hub",tag:"BUILD YOUR KNOWLEDGE",desc:"Learn the foundations, explore an astronomy glossary and test what you know.",icon:Telescope,href:"/learn"},
-  {n:"07",title:"Daily Discovery",tag:"NASA · PICTURE OF THE DAY",desc:"See a new image or video from across the universe, with an explanation from NASA.",icon:Sun,href:"/apod"}
+  {n:"07",title:"Daily Discovery",tag:"NASA · PICTURE OF THE DAY",desc:"See a new image or video from across the universe, with an explanation from NASA.",icon:Sun,href:"/apod"},
+  {n:"08",title:"Sky Conditions",tag:"PLAN YOUR OBSERVING",desc:"Check local cloud cover, visibility and weather before heading out under the stars.",icon:Cloud,href:"/sky-guide"}
 ];
 export default function Home(){
  const [menu,setMenu]=useState(false),[search,setSearch]=useState(false),[searchQuery,setSearchQuery]=useState(""),[query,setQuery]=useState(""),[kind,setKind]=useState("All"),[chosen,setChosen]=useState("Earth");
