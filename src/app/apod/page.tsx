@@ -12,6 +12,7 @@ type Apod = {
   hdurl?: string;
   media_type: "image" | "video";
   copyright?: string;
+  source_url: string;
 };
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -72,7 +73,7 @@ export default function AstronomyPicturePage() {
             <h2>{item.title}</h2>
             {item.copyright && <p className="apod-credit">Image credit: {item.copyright}</p>}
             <p>{item.explanation}</p>
-            <a className="apod-source" href={`https://apod.nasa.gov/apod/ap${item.date.slice(2).replaceAll("-","")}.html`} target="_blank" rel="noreferrer">View original NASA entry <ArrowUpRight size={15}/></a>
+            <a className="apod-source" href={item.source_url} target="_blank" rel="noreferrer">View original NASA entry <ArrowUpRight size={15}/></a>
           </article>
         </>}
       </div>
