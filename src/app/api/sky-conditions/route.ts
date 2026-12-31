@@ -18,7 +18,10 @@ export async function GET(request: NextRequest) {
   url.searchParams.set("timezone", "auto");
 
   try {
-    const response = await fetch(url, { next: { revalidate: 900 } });
+    const [response, twilightResponse] = await Promise.all([
+      fetch(url, { next: { revalidate: 900 } }),
+      fetch(`https://api.sunrise-sunset.org/json?lat=${lat}&lng=${lon}&formatted=0`, { next: { revalidate: 21600 } }).catch(() => null)
+    ]);
     if (!response.ok) {
       return NextResponse.json({ error: "The weather service is temporarily unavailable. Please try again." }, { status: 502 });
     }
@@ -26,8 +29,25 @@ export async function GET(request: NextRequest) {
     if (!data?.current || !Array.isArray(data?.hourly?.time)) {
       return NextResponse.json({ error: "The weather service returned incomplete conditions." }, { status: 502 });
     }
+    let twilight = null;
+    if (twilightResponse?.ok) {
+      const solar = await twilightResponse.json();
+      if (solar?.status === "OK" && solar?.results) {
+        twilight = {
+          sunrise: solar.results.sunrise,
+          sunset: solar.results.sunset,
+          civil_dawn: solar.results.civil_twilight_begin,
+          civil_dusk: solar.results.civil_twilight_end,
+          nautical_dawn: solar.results.nautical_twilight_begin,
+          nautical_dusk: solar.results.nautical_twilight_end,
+          astronomical_dawn: solar.results.astronomical_twilight_begin,
+          astronomical_dusk: solar.results.astronomical_twilight_end
+        };
+      }
+    }
     return NextResponse.json({
       timezone: data.timezone,
+      twilight,
       current: data.current,
       hourly: {
         time: data.hourly.time,
