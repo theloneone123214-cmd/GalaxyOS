@@ -38,7 +38,7 @@ function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected
     <group position={[body.distance,0,0]}>
       <mesh ref={spin} onClick={(e)=>{e.stopPropagation();onSelect(body.id);}}>
         <sphereGeometry args={[body.radius,40,40]}/>
-        <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected?.12:0}/>
+        <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected ? .12 : 0}/>
       </mesh>
       {body.ring && <mesh rotation={[Math.PI/2.35,.12,0]}><ringGeometry args={[body.radius*1.28,body.radius*2.05,64]}/><meshStandardMaterial color="#c8b58e" transparent opacity={.72} side={THREE.DoubleSide}/></mesh>}
       {body.moons?.map((moon,index)=><Moon key={moon.name} moon={moon} index={index} speed={speed}/>)}
