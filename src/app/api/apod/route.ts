@@ -13,8 +13,8 @@ function extractMediaUrl(html: string, tag: "img" | "iframe" | "video") {
 function plainText(value: unknown) {
   if (typeof value !== "string") return "";
   return value
-    .replace(/<br\s*\\/?\s*>/gi, "\n")
-    .replace(/<\\/(p|div|h[1-6])\s*>/gi, "\n\n")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/(p|div|h[1-6])\s*>/gi, "\n\n")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
