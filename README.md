@@ -36,6 +36,10 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Security baseline
+
+The Next.js application disables the framework-identifying response header and applies baseline browser security headers: MIME-sniffing protection, frame denial, strict-origin referrer handling and a restrictive permissions policy. Geolocation remains available to the site because the Sky Conditions feature requests it only after an explicit visitor action. These headers are a baseline, not a substitute for a production security review or a tailored Content Security Policy.
+
 ## Quality checks
 
 ```bash
