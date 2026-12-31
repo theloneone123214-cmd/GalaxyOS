@@ -428,3 +428,10 @@
  .universe-nav a{font-size:9px}
  .universe-header .back-home{font-size:10px}
 }
+
+
+/* Keyboard and assistive-technology support */
+.skip-link{position:fixed;z-index:1000;top:10px;left:10px;padding:10px 14px;background:#d7eaff;color:#0b1524;font-weight:700;font-size:12px;transform:translateY(-160%);transition:transform .18s}
+.skip-link:focus{transform:translateY(0)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #a9d5ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
