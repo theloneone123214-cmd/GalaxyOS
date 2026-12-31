@@ -78,7 +78,7 @@ Provides public observations and processed products including images, spectra, i
 
 ### Aladin Lite / HiPS (CDS) — https://cds-astro.github.io/aladin-lite/
 An embeddable browser sky atlas for hierarchical progressive sky surveys, with overlays/catalogues including SIMBAD and NED. Excellent as a separate evidence-rich sky-survey mode and for checking object positions. Important: a sky atlas is a projection on the celestial sphere, not a physical 3D map.
-Overview: https://virtualatlas.cds.unistra.fr/
+Overview: https://virtualadin.cds.unistra.fr/
 
 ## Recommended product structure and scientific safeguards
 
