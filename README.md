@@ -22,7 +22,7 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 
 ## Technology
 
-Next.js App Router, React, TypeScript, CSS and Lucide icons.
+Next.js 15.5.31 (security-patched Maintenance LTS), React 19.3.1, TypeScript, CSS and Lucide icons. Framework and React runtime versions are pinned explicitly to keep CI and deployments reproducible; review vendor security releases before each deployment.
 
 ## NASA APOD configuration
 
@@ -39,7 +39,7 @@ Open http://localhost:3000.
 
 ## Security baseline
 
-The Next.js application disables the framework-identifying response header and applies baseline browser security headers: MIME-sniffing protection, frame denial, strict-origin referrer handling and a restrictive permissions policy. Geolocation remains available to the site because the Sky Conditions feature requests it only after an explicit visitor action. These headers are a baseline, not a substitute for a production security review or a tailored Content Security Policy.
+The Next.js application disables the framework-identifying response header and applies baseline browser security headers: MIME-sniffing protection, frame denial, strict-origin referrer handling and a restrictive permissions policy. Geolocation remains available to the site because the Sky Conditions feature requests it only after an explicit visitor action. These headers are a baseline, not a substitute for a production security review or a tailored Content Security Policy. Next.js is pinned to 15.5.31, the December 15, 2026 security release; React and React DOM are pinned together at 19.3.1. Re-check the official security advisories and supported release line before deploying.
 
 ## Quality checks
 
