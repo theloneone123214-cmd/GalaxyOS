@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Orbit, Search, Menu, X, Rocket, Telescope, Satellite, Sparkles, Sun, Globe2, type LucideIcon } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Orbit, Search, Menu, X, Rocket, Telescope, Satellite, Sparkles, Sun, Cloud, Globe2, type LucideIcon } from "lucide-react";
 
 const planets = [
   ["Mercury","Terrestrial","The smallest planet, racing around the Sun in just 88 Earth days.","#aaa9a4"],
