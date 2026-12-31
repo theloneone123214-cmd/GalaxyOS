@@ -27,7 +27,7 @@ type IssOmm = {
 
 function positionAt(satrec: ReturnType<typeof json2satrec>, date: Date) {
   const state = propagate(satrec, date);
-  if (!state.position || typeof state.position === "string" || !state.velocity || typeof state.velocity === "string") return null;
+  if (!state || !state.position || typeof state.position === "string" || !state.velocity || typeof state.velocity === "string") return null;
   const geo = eciToGeodetic(state.position, gstime(date));
   const speed = Math.hypot(state.velocity.x, state.velocity.y, state.velocity.z);
   return {
