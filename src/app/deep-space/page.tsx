@@ -14,7 +14,7 @@ export default function DeepSpacePage(){
  const [active,setActive]=useState("stars");
  const item=subjects.find(s=>s.id===active)??subjects[0];
  const Icon=item.icon;
- return <main className="deep-page">
+ return <main id="main-content" className="deep-page">
   <header className="universe-header"><Link className="brand" href="/"><span className="brand-icon"><Orbit/></span><span>ORBIT<span>ATLAS</span><small>EXPLORE THE UNIVERSE</small></span></Link><nav className="universe-nav" aria-label="Main navigation"><Link href="/solar-system">Solar System</Link><Link href="/deep-space">Deep Space</Link><Link href="/missions">Missions</Link><Link href="/sky-satellites">Sky & Satellites</Link><Link href="/astronomy-events">Events</Link><Link href="/learn">Learn</Link><Link href="/about">About</Link></nav><Link className="back-home" href="/"><ArrowLeft size={15}/> Home</Link></header>
   <section className="deep-hero"><div className="deep-hero-art"/><div className="deep-hero-content"><div className="universe-kicker"><span/> DEEP SPACE / FIELD GUIDE 002</div><h1>Beyond our<br/><em>solar system.</em></h1><p>Venture into the structures, objects and distant worlds that fill the universe beyond our own planetary neighbourhood.</p><div className="deep-hero-stats"><span>STARS</span><span>NEBULAE</span><span>GALAXIES</span><span>EXOPLANETS</span></div></div><span className="deep-hero-note">CONCEPTUAL COSMIC VISUAL</span></section>
   <section className="deep-intro"><div><label>THE BIGGER PICTURE</label><h2>Our cosmic address<br/><em>is only the beginning.</em></h2></div><p>Space is not empty. It is filled with stars, clouds, galaxies and planetary systems, each revealing a different part of the story of how the universe works.</p></section>
