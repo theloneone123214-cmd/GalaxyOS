@@ -522,3 +522,15 @@
 .sky-moon-dates{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}
 .sky-moon-dates span{font-size:11px;color:#8fa5bd}.sky-moon-dates b{color:#e6f2ff;margin-left:5px}
 @media(max-width:600px){.sky-moon{padding:18px}.sky-moon-content{align-items:flex-start;gap:17px}.sky-moon-disc{width:76px;height:76px;flex-basis:76px}.sky-moon-dates{gap:9px;flex-direction:column}}
+
+
+/* Combined observing outlook */
+.sky-planner{width:min(980px,calc(100% - 48px));margin:0 auto 30px;padding:24px;border:1px solid #8fb7dc30;border-radius:12px;background:linear-gradient(135deg,#12263b,#0c1725 70%)}
+.sky-planner-result{display:flex;align-items:center;gap:22px;padding:16px 0}
+.sky-planner-score{width:94px;height:94px;flex:0 0 94px;border-radius:50%;border:1px solid #8ec8ff55;display:flex;align-items:baseline;justify-content:center;gap:3px;padding-top:25px;background:radial-gradient(circle,#1d3b58,#0c1725 72%);color:#eaf5ff}
+.sky-planner-score strong{font:800 34px Manrope,sans-serif}.sky-planner-score span{font:10px 'DM Mono',monospace;color:#91a8c0}
+.sky-planner-result h3{font:700 21px Manrope;margin:0 0 5px}.sky-planner-result p{font-size:12px;color:#a7b8cb;line-height:1.75;margin:0 0 7px}.sky-planner-result small{font-size:10px;color:#7f95ad;line-height:1.6;display:block}
+.sky-target-guidance{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sky-target-guidance article{padding:14px;border:1px solid #8fb7dc22;border-radius:8px;background:#0b1522;display:flex;flex-direction:column;gap:7px}
+.sky-target-guidance span{font:9px 'DM Mono',monospace;letter-spacing:.5px;color:#8ec8ff}.sky-target-guidance b{font-size:11px;color:#c1d1e2;font-weight:500}
+@media(max-width:600px){.sky-planner{padding:18px}.sky-planner-result{align-items:flex-start;gap:14px}.sky-planner-score{width:70px;height:70px;flex-basis:70px;padding-top:18px}.sky-planner-score strong{font-size:27px}.sky-target-guidance{grid-template-columns:1fr}}
