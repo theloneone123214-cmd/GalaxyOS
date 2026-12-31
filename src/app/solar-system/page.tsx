@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Orbit, RotateCcw, Pause, Play } from "lucide-react";
 
@@ -27,7 +27,7 @@ export default function SolarSystemPage(){
    <div className="stage-top"><span>ORBITAL OVERVIEW</span><span>CONCEPTUAL · NOT TO SCALE</span></div>
    <div className={playing?"system-scene":"system-scene paused"}>
     <div className="star-core"><div className="star-glow"/><span>SUN</span></div>
-    {worlds.map((w,i)=><button key={w.name} aria-label={"Select "+w.name} aria-pressed={selected===w.name} onClick={()=>setSelected(w.name)} className={"orbit-track track-"+i+(selected===w.name?" active":"")}><span className="orbit-line"/><span className={"orbit-world world-"+i} style={{"--planet-color":w.color,"--planet-size":w.size+"px"} as React.CSSProperties}/></button>)}
+    {worlds.map((w,i)=><button key={w.name} aria-label={"Select "+w.name} aria-pressed={selected===w.name} onClick={()=>setSelected(w.name)} className={"orbit-track track-"+i+(selected===w.name?" active":"")}><span className="orbit-line"/><span className={"orbit-world world-"+i} style={{"--planet-color":w.color,"--planet-size":w.size+"px"} as CSSProperties}/></button>)}
    </div>
    <div className="stage-controls"><div><button onClick={()=>setPlaying(!playing)} aria-label={playing?"Pause orbital motion":"Play orbital motion"}>{playing?<Pause size={15}/>:<Play size={15}/>} {playing?"Pause":"Play"}</button><button onClick={()=>{setPlaying(true);setSelected("Earth");setSpeed("1×")}}><RotateCcw size={14}/> Reset</button></div><label>ORBIT SPEED <select value={speed} onChange={e=>setSpeed(e.target.value)}><option>0.5×</option><option>1×</option><option>2×</option></select></label></div>
   </section>
