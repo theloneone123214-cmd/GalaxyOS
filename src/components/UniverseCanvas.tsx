@@ -65,7 +65,8 @@ function CameraFocus({selected}:{selected:CosmicBody}) {
  return null;
 }
 export default function UniverseCanvas({selectedId,onSelect,speed}:{selectedId:string;onSelect:(id:string)=>void;speed:number}) {
- const selected=BODIES.find(body=>body.id===selectedId)??BODIES[0];
+ const parentId=selectedId.includes(":")?selectedId.split(":")[0]:selectedId;
+ const selected=BODIES.find(body=>body.id===parentId)??BODIES[0];
  return <Canvas camera={{position:[0,8,23],fov:48,near:.1,far:220}} dpr={[1,1.6]} gl={{antialias:true,alpha:false,powerPreference:"high-performance"}}>
   <color attach="background" args={["#02050d"]}/>
   <fog attach="fog" args={["#02050d",38,100]}/>
