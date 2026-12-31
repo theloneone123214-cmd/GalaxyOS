@@ -466,3 +466,35 @@
 .apod-note span{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#8ec8ff}.apod-note p{color:#9eafc2;font-size:12px;margin:8px 0 0;max-width:680px}
 @media(max-width:680px){.apod-hero{padding-top:52px}.apod-heading h1{letter-spacing:-1.5px}.apod-note{align-items:flex-start;flex-direction:column}.apod-story{padding-top:22px}.apod-meta{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.apod-spinner{animation:none}}
+
+
+/* Local sky observing guide */
+.sky-guide-page{min-height:100vh;background:radial-gradient(ellipse at 75% 5%,#19334b 0%,#0b1422 38%,#080d17 75%)}
+.sky-guide-hero{width:min(1000px,calc(100% - 48px));margin:0 auto;padding:70px 0 42px;text-align:center}
+.sky-guide-hero h1{font:800 clamp(44px,7vw,76px)/1.04 Manrope,sans-serif;letter-spacing:-3px;margin:22px 0}
+.sky-guide-hero h1 em{font-style:normal;color:#91caff}
+.sky-guide-hero>p{max-width:650px;margin:0 auto;color:#a9b8ca}
+.sky-locate-button{display:inline-flex;align-items:center;gap:10px;margin-top:28px;border:1px solid #8ec8ff55;border-radius:7px;background:#17324b;color:#e7f4ff;padding:13px 19px;cursor:pointer}
+.sky-locate-button:disabled{opacity:.7;cursor:wait}.sky-spin{animation:apod-spin 1s linear infinite}
+.sky-error{color:#ffb9b9!important;font-size:13px}
+.sky-current,.sky-hourly,.sky-caveat{width:min(980px,calc(100% - 48px));margin:0 auto 28px}
+.sky-summary{border:1px solid #8fb7dc25;border-radius:12px;background:#0d1928;padding:24px 28px}
+.sky-summary-top,.sky-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.sky-summary-top span,.sky-section-head span,.sky-caveat span{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#8ec8ff}
+.sky-summary-top small,.sky-section-head small{font:10px 'DM Mono',monospace;color:#8097b0}
+.sky-verdict{display:flex;align-items:center;gap:17px;margin:24px 0 16px;color:#9ed0ff}
+.sky-verdict h2{font:700 28px Manrope,sans-serif;color:#edf3fc;margin:0}.sky-verdict p{color:#a9b8ca;margin:6px 0 0}
+.sky-updated{font:10px 'DM Mono',monospace;color:#7890aa;margin:20px 0 0}
+.sky-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#8fb7dc20;border:1px solid #8fb7dc20;border-radius:12px;overflow:hidden}
+.sky-metrics>div{background:#0c1725;padding:19px;display:grid;grid-template-columns:24px 1fr;gap:5px 9px;align-items:center;color:#8ec8ff}
+.sky-metrics span{font-size:12px;color:#93a7bd}.sky-metrics strong{grid-column:2;color:#edf3fc;font:700 20px Manrope,sans-serif}
+.sky-hourly{padding:16px 0 20px}.sky-section-head{margin-bottom:18px}.sky-section-head h2{font:700 25px Manrope,sans-serif;margin:8px 0}
+.sky-hour-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.sky-hour-grid article{display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid #8fb7dc22;background:#0d1928;border-radius:9px;padding:15px 8px;color:#8ec8ff}
+.sky-hour-grid time{font:11px 'DM Mono',monospace;color:#b7c7d8}.sky-hour-grid strong{font:700 20px Manrope,sans-serif;color:#edf3fc}.sky-hour-grid span{font-size:10px;color:#9badc1}.sky-hour-grid small{font-size:9px;color:#8095ad;text-align:center}
+.sky-empty{width:min(980px,calc(100% - 48px));margin:0 auto 28px;border:1px dashed #7b9cbb44;border-radius:12px;padding:38px;text-align:center;color:#8ec8ff}
+.sky-empty h2{color:#edf3fc;font:700 23px Manrope,sans-serif}.sky-empty p{max-width:600px;margin:auto;color:#9eafc2}
+.sky-caveat{margin-bottom:70px;border:1px solid #8fb7dc25;border-radius:10px;background:#0d1726;padding:22px 25px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.sky-caveat p{max-width:690px;color:#9eafc2;font-size:12px;line-height:1.7;margin:8px 0 0}.sky-caveat a{display:inline-flex;align-items:center;gap:7px;color:#9bd0ff;font-size:11px;white-space:nowrap}
+@media(max-width:700px){.sky-guide-hero h1{letter-spacing:-1.5px}.sky-metrics{grid-template-columns:repeat(2,1fr)}.sky-hour-grid{grid-template-columns:repeat(3,1fr)}.sky-caveat{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.sky-spin{animation:none}}
