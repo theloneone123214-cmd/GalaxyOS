@@ -14,7 +14,8 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 - **Astronomy Events** — learn about eclipses, meteor showers, planetary pairings and the Moon.
 - **Learning Hub** — introductory lessons, glossary and knowledge quiz.
 - **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
-- **Sky Conditions** — opt-in local cloud cover, visibility, precipitation and hourly outlook from Open-Meteo; sunrise, sunset and twilight times; plus an approximate Moon phase and illumination guide.
+- **Sky Conditions** — opt-in local cloud cover, visibility, precipitation and hourly outlook from Open-Meteo; sunrise, sunset and twilight times; plus an approximate Moon phase and target-aware observing indicator.
+- **Dark Skies** — an interactive Bortle 1–9 guide to light pollution, skyglow, observing expectations and practical night-vision tips. It does not claim to measure a visitor’s local sky brightness.
 - **About, Contact, Privacy and Terms** — project information and feedback route.
 
 ## Technology
