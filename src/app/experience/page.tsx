@@ -12,7 +12,8 @@ const UniverseCanvas = dynamic(() => import("@/components/UniverseCanvas"), {
 });
 
 export default function ExperiencePage() {
- const [viewLevel,setViewLevel]=useState<"universe"|"galaxy"|"solar-system">("universe");\n const [selectedId,setSelectedId]=useState("sun");
+ const [viewLevel,setViewLevel]=useState<"universe"|"galaxy"|"solar-system">("universe");
+ const [selectedId,setSelectedId]=useState("sun");
  const [speed,setSpeed]=useState(1);
  const [paused,setPaused]=useState(false);
  const [panelOpen,setPanelOpen]=useState(true);
