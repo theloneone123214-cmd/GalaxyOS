@@ -94,6 +94,8 @@ export default function SkyGuidePage() {
 
   const verdict = conditions ? cloudVerdict(conditions.current.cloud_cover) : null;
   const currentHour = conditions ? conditions.hourly.time.findIndex(t => t >= conditions.current.time) : -1;
+  const observingScore = conditions && moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.current.cloud_cover * 0.65 - Math.min(conditions.current.precipitation * 12, 20) - (conditions.current.visibility < 10000 ? 12 : 0) - moon.illumination * 18))) : null;
+  const observingAdvice = observingScore === null ? null : observingScore >= 75 ? "Promising conditions" : observingScore >= 50 ? "Mixed conditions" : "Challenging conditions";
   const hourly = conditions && currentHour >= 0
     ? conditions.hourly.time.slice(currentHour, currentHour + 6).map((time, i) => ({
       time,
@@ -143,6 +145,11 @@ export default function SkyGuidePage() {
           <article><span>Astronomical dawn</span><strong>{localSolarTime(conditions.twilight.astronomical_dawn, conditions.timezone)}</strong><small>Dark-sky window starts to close</small></article>
         </div>
         <p className="sky-twilight-note">Times are calculated for your coordinates and shown in {conditions.timezone}. Twilight can be absent or behave differently at high latitudes; treat these as planning estimates.</p>
+      </section>}
+      {observingScore !== null && <section className="sky-planner">
+        <div className="sky-section-head"><div><span>YOUR OBSERVING OUTLOOK</span><h2>A quick planning check</h2></div><small>CONDITIONS INDICATOR</small></div>
+        <div className="sky-planner-result"><div className="sky-planner-score"><strong>{observingScore}</strong><span>/ 100</span></div><div><h3>{observingAdvice}</h3><p>{observingScore >= 75 ? "Current cloud and weather conditions look relatively favourable. Check your horizon and local light pollution before setting up." : observingScore >= 50 ? "Some conditions may interfere with observing. Consider a flexible session and recheck the hourly forecast." : "Cloud, precipitation, visibility or moonlight may make faint targets difficult. A short session focused on the Moon or bright planets may be more practical if the sky clears."}</p><small>Heuristic indicator based on current cloud cover, precipitation, visibility and approximate lunar illumination. It is not a probability, forecast, or guarantee.</small></div></div>
+        <div className="sky-target-guidance"><article><span>FAINT GALAXIES & NEBULAE</span><b>{moon.illumination < 0.25 && conditions.current.cloud_cover < 35 ? "Moonlight is relatively low" : "Prefer a darker, clearer window"}</b></article><article><span>MOON & BRIGHT PLANETS</span><b>Can remain worthwhile through some moonlight or light haze</b></article></div>
       </section>}
       <section className="sky-hourly">
         <div className="sky-section-head"><div><span>THE NEXT FEW HOURS</span><h2>Watch the cloud cover</h2></div><small>HOURLY FORECAST</small></div>
