@@ -14,7 +14,7 @@ OrbitAtlas is a responsive astronomy and space-exploration website. It brings to
 - **Astronomy Events** — learn about eclipses, meteor showers, planetary pairings and the Moon.
 - **Learning Hub** — introductory lessons, glossary and knowledge quiz.
 - **Daily Discovery** — NASA Astronomy Picture of the Day, with date selection, image/video support, explanation and credits.
-- **Sky Conditions** — opt-in location-aware cloud cover, visibility, precipitation and short-term observing outlook, powered by Open-Meteo.
+- **Sky Conditions** — opt-in local cloud cover, visibility, precipitation and hourly outlook from Open-Meteo; sunrise, sunset and twilight times; plus an approximate Moon phase and illumination guide.
 - **About, Contact, Privacy and Terms** — project information and feedback route.
 
 ## Technology
@@ -45,7 +45,7 @@ GitHub Actions runs the TypeScript check before building the website on pushes t
 
 ## Scientific integrity and current limitations
 
-The current guides contain curated educational information, not live astronomical or satellite telemetry. Mission statuses and event details may change. Follow the linked official agencies and primary sources for current information. Conceptual diagrams may simplify scale, motion or appearance and are labelled where relevant.
+The current guides contain curated educational information, not live astronomical or satellite telemetry. Sky Conditions uses live weather and solar-twilight services when location is explicitly shared; Moon phase and illumination are approximate calculations, not precision ephemerides. Mission statuses and event details may change. Follow the linked official agencies and primary sources for current information. Conceptual diagrams may simplify scale, motion or appearance and are labelled where relevant.
 
 The newsletter preview is not connected to a mailing service. There is no user account or personal dashboard feature at this stage. The sitemap and production canonical domain should be configured once a real hosting domain is selected.
 
