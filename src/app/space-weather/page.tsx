@@ -71,6 +71,11 @@ export default function SpaceWeatherPage() {
           <small className="space-data-time">NOAA scale snapshot · {currentScale?.DateStamp || "Time unavailable"} {currentScale?.TimeStamp || ""} UTC</small>
         </article>
       </section>
+      {data.alerts && data.alerts.length > 0 && <section className="space-alerts-section">
+        <div className="space-section-heading"><div><span>OFFICIAL SPACE WEATHER BULLETINS</span><h2>Recent NOAA alerts & warnings</h2></div><small>NEWEST FIRST</small></div>
+        <div className="space-alert-list">{data.alerts.slice(0, 6).map((alert, index) => <article key={`${alert.product_id}-${alert.issue_datetime}-${index}`}><div><span>{alert.product_id}</span><small>{formatTime(alert.issue_datetime.replace(" ", "T") + "Z")}</small></div><p>{alert.message.split("\\n").filter(Boolean).slice(1, 4).join(" ") || alert.message.split("\\n")[0]}</p><details><summary>Read bulletin</summary><pre>{alert.message}</pre></details></article>)}</div>
+        <p className="space-section-intro">These are recent bulletins, not necessarily all currently active. Check each bulletin’s validity period and the official NOAA page before acting on it.</p>
+      </section>}
       <section className="space-forecast-section">
         <div className="space-section-heading"><div><span>WHAT COMES NEXT</span><h2>Planetary K-index outlook</h2></div><small>3-HOURLY INTERVALS · UTC</small></div>
         <p className="space-section-intro">NOAA distinguishes observed, estimated and predicted intervals. Labels are preserved below so forecasts are not mistaken for measurements.</p>
@@ -87,6 +92,6 @@ export default function SpaceWeatherPage() {
       </section>
       <div className="space-weather-footnote"><p><strong>Interpretation matters.</strong> Kp is a global geomagnetic index, not a local aurora forecast. A high Kp value does not guarantee visible aurora at your location. NOAA’s scales describe potential impacts, not a prediction that every listed impact will occur.</p><p>Data retrieved {new Date(data.fetched_at).toLocaleString()}. Individual measurement timestamps above are the authoritative freshness reference; feeds can update at different intervals and values can be revised by the source. Solar-wind speed is a single latest summary value; it is not a complete solar-wind analysis.</p></div>
     </>}
-    <section className="space-weather-links"><a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA Space Weather Prediction Center <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noreferrer">About the planetary K-index <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/noaa-scales-explanation" target="_blank" rel="noreferrer">NOAA space-weather scales <ArrowUpRight size={14}/></a></section>
+    <section className="space-weather-links"><a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA Space Weather Prediction Center <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/products/alerts-watches-and-warnings" target="_blank" rel="noreferrer">NOAA alerts, watches & warnings <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noreferrer">About the planetary K-index <ArrowUpRight size={14}/></a><a href="https://www.swpc.noaa.gov/noaa-scales-explanation" target="_blank" rel="noreferrer">NOAA space-weather scales <ArrowUpRight size={14}/></a></section>
   </main>;
 }
