@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Cloud, CloudRain, Compass, Eye, LocateFixed, LoaderCircle, Moon, Orbit, Wind } from "lucide-react";
-import { Astronomy } from "astronomy-engine";
+import * as Astronomy from "astronomy-engine";
 
 type Conditions = {
   timezone: string;
