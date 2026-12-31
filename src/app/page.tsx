@@ -41,7 +41,8 @@ const searchItems = [
  {title:"How stars shine",category:"Learning Hub",description:"Discover nuclear fusion and the energy inside stars.",href:"/learn",keywords:"plasma nuclear fusion"},
  {title:"Astronomy glossary & quiz",category:"Learning Hub",description:"Look up space terminology and test your understanding.",href:"/learn",keywords:"learn knowledge check vocabulary"},
  {title:"NASA Astronomy Picture of the Day",category:"Daily Discovery",description:"Explore NASA’s daily image or video of the cosmos, with science notes and credits.",href:"/apod",keywords:"APOD NASA image video daily space photo"},
- {title:"Local sky conditions",category:"Sky Observing",description:"Check cloud cover, visibility and the next few hours before observing.",href:"/sky-guide",keywords:"weather forecast clouds location observing stargazing"}
+ {title:"Local sky conditions",category:"Sky Observing",description:"Check cloud cover, visibility and the next few hours before observing.",href:"/sky-guide",keywords:"weather forecast clouds location observing stargazing"},
+ {title:"Light pollution & Bortle scale",category:"Sky Observing",description:"Understand skyglow, night-sky darkness and how light pollution affects observing.",href:"/light-pollution",keywords:"Bortle dark sky scale skyglow artificial light observing"}
 ];
 const paths = [
   {n:"01",title:"Solar System",tag:"PLANETARY NEIGHBOURHOOD",desc:"Meet the worlds orbiting our star, from rocky planets to distant ice giants.",icon:Orbit,href:"/solar-system"},
@@ -51,7 +52,8 @@ const paths = [
   {n:"05",title:"Astronomy Events",tag:"THE SKY IN MOTION",desc:"Prepare for eclipses, meteor showers and remarkable planetary pairings.",icon:Sparkles,href:"/astronomy-events"},
   {n:"06",title:"Learning Hub",tag:"BUILD YOUR KNOWLEDGE",desc:"Learn the foundations, explore an astronomy glossary and test what you know.",icon:Telescope,href:"/learn"},
   {n:"07",title:"Daily Discovery",tag:"NASA · PICTURE OF THE DAY",desc:"See a new image or video from across the universe, with an explanation from NASA.",icon:Sun,href:"/apod"},
-  {n:"08",title:"Sky Conditions",tag:"PLAN YOUR OBSERVING",desc:"Check local cloud cover, visibility and weather before heading out under the stars.",icon:Cloud,href:"/sky-guide"}
+  {n:"08",title:"Sky Conditions",tag:"PLAN YOUR OBSERVING",desc:"Check local cloud cover, visibility and weather before heading out under the stars.",icon:Cloud,href:"/sky-guide"},
+  {n:"09",title:"Dark Skies",tag:"LIGHT POLLUTION & BORTLE",desc:"Learn how skyglow changes what you can see and explore the nine-level Bortle scale.",icon:Sparkles,href:"/light-pollution"}
 ];
 export default function Home(){
  const [menu,setMenu]=useState(false),[search,setSearch]=useState(false),[searchQuery,setSearchQuery]=useState(""),[query,setQuery]=useState(""),[kind,setKind]=useState("All"),[chosen,setChosen]=useState("Earth");
