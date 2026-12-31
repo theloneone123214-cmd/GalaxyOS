@@ -72,6 +72,6 @@ export default function UniverseCanvas({selectedId,onSelect,speed}:{selectedId:s
   <Stars radius={95} depth={65} count={4200} factor={3.1} saturation={.18} fade speed={.18}/>
   {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===selectedId} onSelect={onSelect} speed={speed}/>)}
   <CameraFocus selected={selected}/>
-  <OrbitControls enablePan={false} enableDamping dampingFactor={.08} minDistance={1.7} maxDistance={32} rotateSpeed={.48} zoomSpeed={.7}/>
+  <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={.08} minDistance={1.7} maxDistance={32} rotateSpeed={.48} zoomSpeed={.7}/>
  </Canvas>;
 }
