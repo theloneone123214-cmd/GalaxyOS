@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight, Cloud, CloudRain, Compass, Eye, LocateFixed, LoaderCircle, Moon, Orbit, RefreshCw, Wind } from "lucide-react";
+
+type Conditions = {
+  timezone: string;
+  current: {
+    time: string;
+    temperature_2m: number;
+    apparent_temperature: number;
+    relative_humidity_2m: number;
+    precipitation: number;
+    cloud_cover: number;
+    visibility: number;
+    wind_speed_10m: number;
+  };
+  hourly: {
+    time: string[];
+    cloud_cover: number[];
+    precipitation_probability: number[];
+    visibility: number[];
+  };
+  fetched_at: string;
+};
+
+const km = (metres: number) => (metres / 1000).toFixed(1);
+const localHour = (value: string) => value.slice(11, 16);
+
+function cloudVerdict(cover: number) {
+  if (cover <= 20) return { title: "Mostly clear", detail: "Cloud cover is currently low. A promising starting point for observing." };
+  if (cover <= 50) return { title: "Some cloud", detail: "Cloud patches may interrupt views. Keep an eye on the hourly outlook." };
+  if (cover <= 80) return { title: "Mostly cloudy", detail: "Clouds may obscure many targets, though occasional gaps are possible." };
+  return { title: "Overcast", detail: "The sky is heavily clouded. Deep-sky observing is likely to be difficult." };
+}
+
+export default function SkyGuidePage() {
+  const [conditions, setConditions] = useState<Conditions | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [place, setPlace] = useState("");
+
+  const locate = () => {
+    if (!navigator.geolocation) {
+      setError("Location access is not supported by this browser. Enable location services or try another browser.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    navigator.geolocation.getCurrentPosition(async position => {
+      try {
+        const { latitude, longitude } = position.coords;
+        const response = await fetch(`/api/sky-conditions?lat=${latitude}&lon=${longitude}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load local conditions.");
+        setConditions(data as Conditions);
+        setPlace(`${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not load local conditions.");
+      } finally {
+        setLoading(false);
+      }
+    }, geoError => {
+      setLoading(false);
+      setError(geoError.code === 1 ? "Location permission was denied. Allow location access in your browser to use this guide." : "Your location could not be determined. Check device location settings and try again.");
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+  };
+
+  const verdict = conditions ? cloudVerdict(conditions.current.cloud_cover) : null;
+  const currentHour = conditions ? conditions.hourly.time.findIndex(t => t >= conditions.current.time) : -1;
+  const hourly = conditions && currentHour >= 0
+    ? conditions.hourly.time.slice(currentHour, currentHour + 6).map((time, i) => ({
+      time,
+      cloud: conditions.hourly.cloud_cover[currentHour + i],
+      rain: conditions.hourly.precipitation_probability[currentHour + i],
+      visibility: conditions.hourly.visibility[currentHour + i]
+    }))
+    : [];
+
+  return <main id="main-content" className="universe-page sky-guide-page">
+    <header className="universe-header">
+      <Link className="brand" href="/"><span className="brand-icon"><Orbit/></span><span>ORBIT<span>ATLAS</span><small>EXPLORE THE UNIVERSE</small></span></Link>
+      <nav className="universe-nav" aria-label="Main navigation"><Link href="/solar-system">Solar System</Link><Link href="/deep-space">Deep Space</Link><Link href="/missions">Missions</Link><Link href="/sky-satellites">Sky & Satellites</Link><Link href="/astronomy-events">Events</Link><Link href="/learn">Learn</Link></nav>
+      <Link className="back-home" href="/"><ArrowLeft size={15}/> Home</Link>
+    </header>
+    <section className="sky-guide-hero">
+      <div className="universe-kicker"><span/> YOUR LOCAL NIGHT-SKY COMPANION</div>
+      <h1>Look up.<br/><em>Know your sky.</em></h1>
+      <p>Check nearby cloud cover and weather conditions before you head out to observe. Your location is only used when you choose to share it.</p>
+      <button className="sky-locate-button" type="button" onClick={locate} disabled={loading}>{loading ? <LoaderCircle className="sky-spin" size={17}/> : <LocateFixed size={17}/>} {loading ? "Checking local conditions…" : conditions ? "Refresh my conditions" : "Use my current location"}</button>
+      {error && <p className="sky-error" role="alert">{error}</p>}
+    </section>
+    {conditions && verdict && <>
+      <section className="sky-current">
+        <div className="sky-summary">
+          <div className="sky-summary-top"><span>LOCAL CONDITIONS</span><small>{place} · {conditions.timezone}</small></div>
+          <div className="sky-verdict"><Cloud size={30}/><div><h2>{verdict.title}</h2><p>{verdict.detail}</p></div></div>
+          <p className="sky-updated">Weather observation time: {conditions.current.time.replace("T"," ")} · Data retrieved {new Date(conditions.fetched_at).toLocaleTimeString()}</p>
+        </div>
+        <div className="sky-metrics">
+          <div><Cloud size={19}/><span>Cloud cover</span><strong>{conditions.current.cloud_cover}%</strong></div>
+          <div><Eye size={19}/><span>Visibility</span><strong>{km(conditions.current.visibility)} km</strong></div>
+          <div><CloudRain size={19}/><span>Precipitation</span><strong>{conditions.current.precipitation} mm</strong></div>
+          <div><Wind size={19}/><span>Wind speed</span><strong>{conditions.current.wind_speed_10m} km/h</strong></div>
+          <div><Compass size={19}/><span>Temperature</span><strong>{conditions.current.temperature_2m}°C</strong></div>
+          <div><Moon size={19}/><span>Humidity</span><strong>{conditions.current.relative_humidity_2m}%</strong></div>
+        </div>
+      </section>
+      <section className="sky-hourly">
+        <div className="sky-section-head"><div><span>THE NEXT FEW HOURS</span><h2>Watch the cloud cover</h2></div><small>HOURLY FORECAST</small></div>
+        <div className="sky-hour-grid">{hourly.map(hour=><article key={hour.time}><time>{localHour(hour.time)}</time><Cloud size={21}/><strong>{hour.cloud}%</strong><span>cloud</span><small>{hour.rain}% rain chance</small></article>)}</div>
+      </section>
+    </>}
+    {!conditions && !loading && <section className="sky-empty"><Moon size={28}/><h2>Your sky report starts here</h2><p>Share your location to load local weather conditions. You can choose not to share it and still use the observing guides elsewhere in OrbitAtlas.</p></section>}
+    <section className="sky-caveat"><div><span>WHAT THIS REPORT CAN — AND CANNOT — TELL YOU</span><p>Cloud cover, visibility and precipitation are weather indicators, not a guarantee that stars or planets will be visible. This report does not measure light pollution, haze, Moon glare, horizon obstructions or atmospheric seeing. Forecasts can change; check the sky directly before travelling.</p></div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Weather data by Open-Meteo <ArrowUpRight size={15}/></a></section>
+  </main>;
+}
