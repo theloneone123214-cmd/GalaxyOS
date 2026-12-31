@@ -79,9 +79,13 @@ function GalaxyScene({level,onSelect}:{level:ViewLevel;onSelect:(level:ViewLevel
    <mesh position={[6,1,-4]} onClick={()=>onSelect("galaxy")}><sphereGeometry args={[3.2,24,24]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
   </>:<>
    <SpiralGalaxy position={[0,0,0]} scale={2.5} tilt={.12} onSelect={()=>onSelect("galaxy")}/>
-   <mesh position={[0,.06,0]}><sphereGeometry args={[.12,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>\n   <mesh position={[0,.06,0]}><sphereGeometry args={[.7,20,20]}/><meshBasicMaterial color="#69baff" transparent opacity={.045}/></mesh>
-   <mesh position={[0,.06,0]}><sphereGeometry args={[.24,16,16]}/><meshBasicMaterial color="#8bd5ff" transparent opacity={.13}/></mesh>
-   <mesh position={[0,.06,0]} onClick={()=>onSelect("solar-system")}><sphereGeometry args={[.42,20,20]}/><meshBasicMaterial transparent opacity={0}/></mesh>
+   {/* Approximate Solar System location in the Orion Arm, away from the galactic centre. */}
+   <group position={[5.5,.18,2.2]}>
+    <mesh><sphereGeometry args={[.12,16,16]}/><meshBasicMaterial color="#8bd5ff"/></mesh>
+    <mesh><sphereGeometry args={[.7,20,20]}/><meshBasicMaterial color="#69baff" transparent opacity={.045}/></mesh>
+    <mesh><sphereGeometry args={[.24,16,16]}/><meshBasicMaterial color="#8bd5ff" transparent opacity={.13}/></mesh>
+    <mesh onClick={(e)=>{e.stopPropagation();onSelect("solar-system");}}><sphereGeometry args={[.62,20,20]}/><meshBasicMaterial transparent opacity={0}/></mesh>
+   </group>
   </>}
  </>;
 }
@@ -106,8 +110,11 @@ export default function UniverseCanvas({selectedId,onSelect,speed,viewLevel,onSe
   <fog attach="fog" args={["#02050d",viewLevel==="solar-system"?38:45,120]}/>
   <ambientLight intensity={.22}/>
   <Stars radius={95} depth={65} count={4200} factor={3.1} saturation={.18} fade speed={.18}/>
-  {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===parentId} onSelect={onSelect} speed={speed}/>)}
-  <CameraFocus selected={selected}/>
+  {viewLevel==="solar-system" ? <>
+   {BODIES.map(body=><OrbitalBody key={body.id} body={body} selected={body.id===parentId} onSelect={onSelect} speed={speed}/> )}
+   <CameraFocus selected={selected}/>
+  </> : <GalaxyScene level={viewLevel} onSelect={onSelectView}/>}
+
   <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={.08} minDistance={1.7} maxDistance={32} rotateSpeed={.48} zoomSpeed={.7}/>
  </Canvas>;
 }
