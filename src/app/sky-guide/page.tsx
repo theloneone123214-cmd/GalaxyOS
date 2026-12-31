@@ -65,6 +65,7 @@ export default function SkyGuidePage() {
   const [place, setPlace] = useState("");
   const [moon, setMoon] = useState<MoonReport | null>(null);
   const [forecastDay, setForecastDay] = useState(0);
+  const [targetType, setTargetType] = useState<"deep-sky" | "bright">("deep-sky");
   useEffect(() => { setMoon(moonReport(new Date())); }, []);
 
   const locate = () => {
@@ -95,7 +96,8 @@ export default function SkyGuidePage() {
 
   const verdict = conditions ? cloudVerdict(conditions.current.cloud_cover) : null;
   const currentHour = conditions ? conditions.hourly.time.findIndex(t => t >= conditions.current.time) : -1;
-  const observingScore = conditions && moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.current.cloud_cover * 0.65 - Math.min(conditions.current.precipitation * 12, 20) - (conditions.current.visibility < 10000 ? 12 : 0) - moon.illumination * 18))) : null;
+  const moonPenalty = targetType === "deep-sky" && moon ? moon.illumination * 18 : 0;
+  const observingScore = conditions && moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.current.cloud_cover * 0.65 - Math.min(conditions.current.precipitation * 12, 20) - (conditions.current.visibility < 10000 ? 12 : 0) - moonPenalty))) : null;
   const observingAdvice = observingScore === null ? null : observingScore >= 75 ? "Promising conditions" : observingScore >= 50 ? "Mixed conditions" : "Challenging conditions";
   const forecastDate = conditions && currentHour >= 0 ? (() => { const date = new Date(`${conditions.hourly.time[currentHour].slice(0, 10)}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + forecastDay); return date.toISOString().slice(0, 10); })() : "";
   const hourly = conditions && currentHour >= 0
@@ -104,7 +106,7 @@ export default function SkyGuidePage() {
       cloud: conditions.hourly.cloud_cover[i],
       rain: conditions.hourly.precipitation_probability[i],
       visibility: conditions.hourly.visibility[i],
-      score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[i] * 0.65 - conditions.hourly.precipitation_probability[i] * 0.12 - (conditions.hourly.visibility[i] < 10000 ? 12 : 0) - moon.illumination * 18))) : null
+      score: moon ? Math.max(0, Math.min(100, Math.round(100 - conditions.hourly.cloud_cover[i] * 0.65 - conditions.hourly.precipitation_probability[i] * 0.12 - (conditions.hourly.visibility[i] < 10000 ? 12 : 0) - (targetType === "deep-sky" ? moon.illumination * 18 : 0)))) : null
     })).filter(hour => hour.time.slice(0, 10) === forecastDate && (forecastDay === 1 || hour.time >= conditions.hourly.time[currentHour])).slice(0, forecastDay === 0 ? 12 : 24)
     : [];
 
@@ -151,8 +153,8 @@ export default function SkyGuidePage() {
       </section>}
       {observingScore !== null && moon && conditions && <section className="sky-planner">
         <div className="sky-section-head"><div><span>YOUR OBSERVING OUTLOOK</span><h2>A quick planning check</h2></div><small>CONDITIONS INDICATOR</small></div>
-        <div className="sky-planner-result"><div className="sky-planner-score"><strong>{observingScore}</strong><span>/ 100</span></div><div><h3>{observingAdvice}</h3><p>{observingScore >= 75 ? "Current cloud and weather conditions look relatively favourable. Check your horizon and local light pollution before setting up." : observingScore >= 50 ? "Some conditions may interfere with observing. Consider a flexible session and recheck the hourly forecast." : "Cloud, precipitation, visibility or moonlight may make faint targets difficult. A short session focused on the Moon or bright planets may be more practical if the sky clears."}</p><small>Heuristic indicator based on current cloud cover, precipitation, visibility and approximate lunar illumination. It is not a probability, forecast, or guarantee.</small></div></div>
-        <div className="sky-target-guidance"><article><span>FAINT GALAXIES & NEBULAE</span><b>{moon.illumination < 0.25 && conditions.current.cloud_cover < 35 ? "Moonlight is relatively low" : "Prefer a darker, clearer window"}</b></article><article><span>MOON & BRIGHT PLANETS</span><b>Can remain worthwhile through some moonlight or light haze</b></article></div>
+        <div className="sky-target-picker" role="group" aria-label="Choose observing target"><button type="button" className={targetType === "deep-sky" ? "active" : ""} aria-pressed={targetType === "deep-sky"} onClick={() => setTargetType("deep-sky")}>Galaxies & nebulae</button><button type="button" className={targetType === "bright" ? "active" : ""} aria-pressed={targetType === "bright"} onClick={() => setTargetType("bright")}>Moon & bright planets</button></div><div className="sky-planner-result"><div className="sky-planner-score"><strong>{observingScore}</strong><span>/ 100</span></div><div><h3>{observingAdvice}</h3><p>{targetType === "deep-sky" ? (observingScore >= 75 ? "Cloud and weather conditions look relatively favourable, and lunar brightness is currently modest. Still check local light pollution and your horizon." : "Cloud, precipitation, visibility and moonlight can all reduce contrast for faint targets. Look for a clearer, darker window away from artificial lights.") : (observingScore >= 75 ? "Weather conditions look relatively favourable for bright targets. Check cloud gaps and whether the object is above your horizon." : "Cloud and precipitation may interrupt the view. Bright targets can tolerate moonlight better than faint deep-sky objects, but still need clear sky.")}</p><small>Target-aware heuristic based on cloud cover, precipitation, visibility and (for deep-sky targets) approximate lunar illumination. It is not a probability, forecast, or guarantee; it does not measure light pollution or atmospheric seeing.</small></div></div>
+        <div className="sky-target-guidance"><article><span>DEEP-SKY TIP</span><b>{moon.illumination < 0.25 ? "Lower lunar illumination helps preserve faint-object contrast." : "Try observing when the Moon is below the horizon or near its new phase."}</b></article><article><span>BRIGHT-TARGET TIP</span><b>Moonlight is less limiting, but clouds and poor transparency can still block the view.</b></article></div>
       </section>}
       <section className="sky-hourly">
         <div className="sky-section-head"><div><span>{forecastDay === 0 ? "THE REST OF TODAY" : "THE NEXT LOCAL DAY"}</span><h2>{forecastDay === 0 ? "Watch the cloud cover" : "Tomorrow’s sky outlook"}</h2></div><small>HOURLY FORECAST</small></div>
