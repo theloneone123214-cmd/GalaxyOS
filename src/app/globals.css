@@ -130,3 +130,84 @@
 .principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.principle-grid article{padding:18px;border:1px solid #293d55;background:#0e1928}.principle-grid svg{color:#9fc5e8}.principle-grid h3{font:500 13px Manrope;margin:15px 0 7px}.principle-grid p{font-size:10px;line-height:1.7;color:#93a7bd;margin:0}
 @media(max-width:900px){.mission-filters{grid-template-columns:1fr 1fr}.mission-search{grid-column:1/-1}.status-filter{justify-self:end}.mission-principles{grid-template-columns:1fr}.principle-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:650px){.missions-hero{height:535px}.missions-hero-inner{width:calc(100% - 40px);padding-top:105px}.missions-hero h1{font-size:54px;letter-spacing:-2.5px}.missions-hero-inner>p{font-size:12px}.missions-hero-meta{gap:11px;flex-wrap:wrap;font-size:8px}.missions-hero-note{display:none}.agency-section,.mission-principles{width:calc(100% - 40px);padding:58px 0}.agency-heading,.catalog-heading{align-items:flex-start;gap:12px;flex-direction:column}.agency-heading h2,.catalog-heading h2{font-size:29px}.agency-grid,.mission-cards{grid-template-columns:1fr}.agency-card{min-height:140px}.mission-catalog{padding:58px 20px}.mission-filters{grid-template-columns:1fr}.mission-search{grid-column:auto}.status-filter{justify-self:start}.agency-filter button{font-size:8px;padding:8px}.mission-card{min-height:250px}.principle-grid{grid-template-columns:1fr}.mission-principles h2{font-size:34px}}
+
+
+/* Dedicated Sky & Satellites field guide */
+.sky-page{min-height:100vh;background:radial-gradient(ellipse at 72% 18%,#172b43,#080d17 62%);color:var(--text)}
+.sky-hero{height:570px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#080d17}
+.sky-hero-art{position:absolute;inset:0;background:linear-gradient(90deg,#080d17 0%,#080d17e8 34%,#080d1750 78%,#080d1720),linear-gradient(0deg,#080d17 0%,transparent 42%),url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=2000&q=90') center/cover}
+.sky-hero-inner{position:relative;width:min(1160px,calc(100% - 64px));margin:auto;padding-top:120px}
+.sky-hero h1{font:500 clamp(48px,6.5vw,78px)/1.08 Manrope;letter-spacing:-3.5px;margin:22px 0}
+.sky-hero h1 em,.sky-intro h2 em,.iss-copy h2 em{font-style:normal;color:#a9c9ed}
+.sky-hero-inner>p{max-width:510px;color:#b3c2d4;font-size:14px;line-height:1.9}
+.sky-hero-meta{display:flex;gap:23px;margin-top:36px;color:#8ba5c1;font:9px 'DM Mono',monospace;letter-spacing:1px}
+.sky-hero-note{position:absolute;right:28px;bottom:30px;writing-mode:vertical-rl;color:#91a3b9;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.sky-intro{width:min(1160px,calc(100% - 64px));margin:auto;padding:82px 0;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end}
+.sky-intro label,.sky-section-head label,.iss-copy>label{font:10px 'DM Mono',monospace;letter-spacing:1.5px;color:#8ebce4}
+.sky-intro h2,.iss-copy h2{font:500 clamp(34px,4vw,47px)/1.2 Manrope;letter-spacing:-1.7px;margin:13px 0 0}
+.sky-intro>p{max-width:480px;color:#9eafc3;font-size:13px;line-height:1.95;margin:0}
+.orbit-guide,.satellite-directory,.skywatch-section{padding:76px max(32px,calc((100vw - 1160px)/2)) 88px;background:#0b1220;border-block:1px solid var(--line)}
+.sky-section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:27px;gap:20px}
+.sky-section-head h2{font:500 34px Manrope;margin:9px 0 0;letter-spacing:-1px}
+.sky-section-head p{font-size:12px;color:#9eafc3;margin:8px 0 0}
+.sky-section-head>span{font:8px 'DM Mono',monospace;color:#7f94ad;letter-spacing:1px}
+.orbit-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:25px;align-items:center}
+.orbit-visual{height:390px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#1c3857,#0d1929 62%,#0b1422)}
+.orbit-ring{position:absolute;border:1px solid #91b8db45;border-radius:50%;transform:rotate(-20deg)}
+.ring-leo{width:155px;height:155px}.ring-meo{width:265px;height:265px;border-color:#83a9d02c}.ring-geo{width:365px;height:365px;border-color:#83a9d01d}
+.orbit-earth{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#a9d9f2;background:radial-gradient(circle at 30% 25%,#9be1e5,#347ba9 48%,#10294a 78%);box-shadow:inset -12px -10px 18px #02071199,0 0 32px #5ba6d755;z-index:1}
+.orbit-visual>small{position:absolute;top:calc(50% + 47px);color:#a8bfd4;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.orbit-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#d7edff;box-shadow:0 0 14px #9bd4ff}
+.dot-leo{top:31%;left:57%}.dot-meo{top:18%;left:34%;background:#a6c7ed}.dot-geo{top:8%;left:63%;background:#e5c38d}
+.orbit-tabs{display:flex;flex-direction:column;gap:7px}
+.orbit-tabs button{display:grid;grid-template-columns:26px 1fr 17px;align-items:center;gap:10px;text-align:left;padding:15px 16px;border:1px solid #2b4059;background:#101b2b;color:#a6b7ca;cursor:pointer;font:500 13px Manrope}
+.orbit-tabs button small{font:9px 'DM Mono',monospace;color:#6f88a5}.orbit-tabs button svg{color:#7c94ad}.orbit-tabs button.active,.orbit-tabs button:hover{background:#1a2c43;border-color:#759fc5;color:#eff7ff}
+.orbit-detail{margin-top:10px;padding:22px;border:1px solid #2b4059;background:#0e1928}
+.orbit-detail>label{font:8px 'DM Mono',monospace;letter-spacing:1px;color:#8ebce4}
+.orbit-detail h3{font:500 22px Manrope;margin:9px 0 17px}
+.orbit-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.orbit-facts>div{padding:12px;background:#14243a;display:flex;flex-direction:column;gap:6px}
+.orbit-facts small,.orbit-examples small{font:8px 'DM Mono',monospace;color:#8097b1;letter-spacing:.7px}
+.orbit-facts b,.orbit-examples b{font:500 11px Manrope;color:#d3e3f3;line-height:1.5}
+.orbit-detail>p{font-size:11px;line-height:1.8;color:#a3b3c6;margin:16px 0}
+.orbit-examples{border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:5px}
+.satellite-filters{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.sky-search{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid #2b4059;background:#101c2c;color:#8fa6c0;max-width:430px}
+.sky-search input{width:100%;background:transparent;border:0;outline:0;color:#e6f0fb;font-size:11px}
+.sky-search input::placeholder{color:#71849b}
+.sky-filter-buttons{display:flex;gap:6px;flex-wrap:wrap}
+.sky-filter-buttons button{border:1px solid #2b4059;background:#101b2b;color:#94a8bf;padding:8px 11px;font-size:9px;cursor:pointer}
+.sky-filter-buttons button.active{background:#d8eaff;color:#0d1a2a;border-color:#d8eaff}
+.satellite-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.satellite-grid article{min-height:230px;padding:21px;border:1px solid #293d55;background:linear-gradient(145deg,#14243a,#0e1827);display:flex;flex-direction:column;align-items:flex-start}
+.satellite-icon{width:40px;height:40px;border:1px solid #496581;border-radius:50%;display:grid;place-items:center;color:#b8d8f5}
+.satellite-grid h3{font:500 17px Manrope;margin:16px 0 7px}
+.satellite-grid p{font-size:11px;line-height:1.8;color:#9eafc3;margin:0 0 16px;flex:1}
+.satellite-grid article>small{font:8px 'DM Mono',monospace;color:#8199b3;letter-spacing:1px;margin-bottom:5px}
+.satellite-grid article>b{font:500 11px Manrope;color:#d1e1f1}
+.sky-empty{padding:38px;border:1px dashed #344a62;text-align:center;color:#91a5ba;font-size:12px}
+.iss-section{width:min(1160px,calc(100% - 64px));margin:auto;padding:88px 0;display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}
+.iss-art{height:350px;position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 90%,#28527b,#101e32 53%,#0b1422 80%)}
+.iss-earth-glow{position:absolute;width:420px;height:160px;border-radius:50%;bottom:-95px;background:linear-gradient(#3986ae,#102c4b);box-shadow:0 -12px 50px #4a9dc655}
+.iss-track{position:absolute;width:310px;height:160px;border:1px solid #a6c8e64d;border-radius:50%;transform:rotate(-22deg)}
+.iss-craft{z-index:1;width:76px;height:76px;border:1px solid #b6d9f26b;border-radius:50%;display:grid;place-items:center;color:#d5edff;background:#8bbde522;box-shadow:0 0 30px #7db7e555}
+.iss-art>small{position:absolute;bottom:16px;left:17px;color:#b2c6dc;font:8px 'DM Mono',monospace;letter-spacing:1px}
+.iss-copy h2{font-size:39px}
+.iss-copy>p{color:#a3b3c6;font-size:12px;line-height:1.9;margin:19px 0}
+.iss-facts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:20px 0}
+.iss-facts>div{padding:13px;background:#101d2d;border:1px solid #2b4059;display:flex;flex-direction:column;gap:6px}
+.iss-facts small{font:8px 'DM Mono',monospace;color:#8199b3}.iss-facts b{font:500 11px Manrope;color:#d3e3f3}
+.iss-copy>a{display:inline-flex;align-items:center;gap:8px;color:#c2d9ef;font-size:10px;border-bottom:1px solid #6b94b95c;padding-bottom:7px}
+.skywatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.skywatch-grid article{padding:20px;border:1px solid #293d55;background:#101b2b;min-height:205px}
+.skywatch-grid article>span{font:9px 'DM Mono',monospace;color:#8ebce4}
+.skywatch-grid h3{font:500 15px Manrope;margin:14px 0 8px}
+.skywatch-grid p{font-size:10px;line-height:1.8;color:#9eafc3;margin:0}
+.skywatch-links{margin-top:20px;padding:17px 19px;border:1px solid #2b4059;display:flex;align-items:center;gap:23px;flex-wrap:wrap;background:#0e1928}
+.skywatch-links>span{font:8px 'DM Mono',monospace;color:#8199b3;letter-spacing:1px}
+.skywatch-links a{display:inline-flex;align-items:center;gap:6px;color:#c2d9ef;font-size:10px}
+.sky-note{width:min(1160px,calc(100% - 64px));margin:0 auto 70px;padding:20px;display:flex;gap:14px;align-items:flex-start;border:1px solid #3b526a;background:#101d2d;color:#a9c9e7}
+.sky-note>svg{flex:0 0 auto;margin-top:2px}.sky-note b{font:500 13px Manrope;color:#d7e8f8}.sky-note p{font-size:10px;line-height:1.8;color:#9eafc3;margin:5px 0 0}
+@media(max-width:850px){.orbit-layout{grid-template-columns:1fr}.orbit-visual{height:320px}.satellite-grid{grid-template-columns:repeat(2,1fr)}.skywatch-grid{grid-template-columns:repeat(2,1fr)}.iss-section{gap:28px}}
+@media(max-width:650px){.sky-hero{height:535px}.sky-hero-inner{width:calc(100% - 40px);padding-top:100px}.sky-hero h1{font-size:47px;letter-spacing:-2.5px}.sky-hero-inner>p{font-size:12px}.sky-hero-meta{gap:10px;flex-wrap:wrap;font-size:8px}.sky-hero-note{display:none}.sky-intro,.iss-section{width:calc(100% - 40px);grid-template-columns:1fr;gap:19px;padding:60px 0}.sky-intro h2{font-size:35px}.orbit-guide,.satellite-directory,.skywatch-section{padding:58px 20px}.sky-section-head{align-items:flex-start;flex-direction:column;gap:10px}.sky-section-head h2{font-size:29px}.orbit-visual{height:285px}.ring-geo{width:260px;height:260px}.ring-meo{width:195px;height:195px}.ring-leo{width:115px;height:115px}.satellite-grid,.skywatch-grid{grid-template-columns:1fr}.satellite-grid article{min-height:190px}.iss-art{height:260px}.iss-copy h2{font-size:34px}.sky-note{width:calc(100% - 40px);margin-bottom:45px}.skywatch-links{gap:13px}.skywatch-links>span{width:100%}}
+@media(prefers-reduced-motion:reduce){.orbit-tabs button{transition:none}}
