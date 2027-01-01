@@ -767,3 +767,6 @@
 .catalogue-note{max-width:850px;color:#778ba3;font-size:10px;line-height:1.8;margin:17px 0 0}
 @media(max-width:850px){.catalogue-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.deep-catalogue{width:calc(100% - 40px);padding:58px 0}.catalogue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogue-card{min-height:140px}.catalogue-profile{grid-template-columns:1fr;padding:19px}.catalogue-profile dl{grid-template-columns:1fr 1fr}.catalogue-profile>a{grid-column:auto}}
+
+
+@media(min-width:851px){.catalogue-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
