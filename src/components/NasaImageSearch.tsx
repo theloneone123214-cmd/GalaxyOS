@@ -24,19 +24,27 @@ export default function NasaImageSearch() {
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalHits, setTotalHits] = useState(0);
 
-  async function search(term: string) {
+  async function search(term: string, requestedPage = 1) {
     const clean = term.trim();
     if (!clean || loading) return;
     setQuery(clean);
     setLoading(true);
     setError("");
     setSearched(true);
+    if (requestedPage === 1) {
+      setItems([]);
+      setPage(1);
+      setTotalHits(0);
+    }
     try {
       const url = new URL("https://images-api.nasa.gov/search");
       url.searchParams.set("q", clean);
       url.searchParams.set("media_type", "image");
       url.searchParams.set("page_size", "12");
+      url.searchParams.set("page", String(requestedPage));
       const response = await fetch(url.toString(), { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error("NASA's image service returned an error. Please try again.");
       const payload = await response.json();
@@ -56,8 +64,10 @@ export default function NasaImageSearch() {
           nasa_url: data.nasa_id ? `https://images.nasa.gov/details/${encodeURIComponent(data.nasa_id)}` : "https://images.nasa.gov/"
         };
       }).filter((record: NasaItem) => Boolean(record.preview));
-      setItems(records);
-      if (!records.length) setError("No previewable images were returned for this search. Try a broader object name.");
+      setItems(current => requestedPage === 1 ? records : [...current, ...records.filter(record => !current.some(existing => existing.nasa_id === record.nasa_id))]);
+      setPage(requestedPage);
+      setTotalHits(Number(payload.collection?.metadata?.total_hits ?? 0));
+      if (!records.length && requestedPage === 1) setError("No previewable images were returned for this search. Try a broader object name.");
     } catch (cause) {
       setItems([]);
       setError(cause instanceof Error ? cause.message : "Unable to reach NASA's image service.");
@@ -86,6 +96,7 @@ export default function NasaImageSearch() {
       {loading && <p className="nasa-gallery-status" role="status">Searching NASA's public image archive…</p>}
       {error && <p className="nasa-gallery-status nasa-gallery-error" role="status">{error}</p>}
       {!searched && <p className="nasa-gallery-status">Choose a suggested search or search for any astronomical subject.</p>}
+      {items.length>0 && <p className="nasa-gallery-count" aria-live="polite">Showing {items.length}{totalHits ? " of " + totalHits.toLocaleString() : ""} archive images</p>}
       {items.length>0 && <div className="nasa-image-grid">{items.map(item=><article className="nasa-image-card" key={item.nasa_id}>
         <a className="nasa-image-preview" href={item.nasa_url} target="_blank" rel="noreferrer" aria-label={`Open NASA archive record: ${item.title}`}><img src={item.preview} alt={item.title} loading="lazy"/><span>OPEN ARCHIVE <ArrowUpRight size={13}/></span></a>
         <div className="nasa-image-copy"><h3>{item.title}</h3><p>{[item.center,item.photographer ?? item.secondary_creator,item.date_created?.slice(0,10)].filter(Boolean).join(" · ") || "Creator details not supplied in this record"}</p><a href={item.nasa_url} target="_blank" rel="noreferrer">NASA archive record <ArrowUpRight size={13}/></a>
@@ -102,6 +113,7 @@ export default function NasaImageSearch() {
         </details>
       </div>
       </article>)}</div>}
+      {items.length>0 && items.length < totalHits && <div className="nasa-load-more-wrap"><button type="button" className="nasa-load-more" disabled={loading} onClick={()=>void search(query,page+1)}>{loading ? "Loading…" : "Load more archive images"}</button></div>}
       <p className="nasa-gallery-footnote">Archive search results are not automatically verified matches for the selected catalogue object. Open each record to inspect its full description, creator, mission and usage notes. Some archive records may include third-party material; follow the credit and rights information on the source record.</p>
     </section>
   );
