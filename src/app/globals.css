@@ -776,3 +776,37 @@
 .catalogue-filter{appearance:none;border:1px solid rgba(167,190,221,.2);border-radius:999px;background:rgba(13,23,38,.72);color:#aebdd0;padding:8px 13px;font:11px 'DM Mono',monospace;letter-spacing:.2px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .catalogue-filter:hover,.catalogue-filter.active{border-color:rgba(142,200,255,.65);background:rgba(75,130,190,.16);color:#edf3fc}
 .catalogue-filter:focus-visible{outline:2px solid #8ec8ff;outline-offset:3px}
+
+
+/* NASA archive gallery */
+.nasa-gallery{width:min(1160px,calc(100% - 64px));margin:0 auto;padding:76px 0 84px;border-top:1px solid var(--line)}
+.nasa-gallery-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:26px}
+.nasa-gallery-heading label,.nasa-image-copy>p{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#8fa6c1}
+.nasa-gallery-heading h2{font:700 clamp(26px,4vw,38px)/1.12 Manrope,sans-serif;margin:10px 0}
+.nasa-gallery-heading p{max-width:620px;color:var(--muted);margin:0}
+.nasa-gallery-mark{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:14px;color:var(--blue)}
+.nasa-search-form{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border:1px solid rgba(167,190,221,.22);border-radius:14px;background:rgba(13,23,38,.82);color:#9fb2c9}
+.nasa-search-form input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:14px 'DM Sans',sans-serif}
+.nasa-search-form input::placeholder{color:#71839a}
+.nasa-search-form button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;background:#d9ebff;color:#101a29;padding:10px 15px;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.nasa-search-form button:disabled,.nasa-presets button:disabled{opacity:.55;cursor:wait}
+.nasa-presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.nasa-presets button{border:1px solid var(--line);border-radius:999px;background:transparent;color:#aebdd0;padding:7px 11px;font:10px 'DM Mono',monospace;cursor:pointer}
+.nasa-presets button:hover{border-color:rgba(142,200,255,.6);color:var(--text)}
+.nasa-gallery-status{color:#9fb2c9;font-size:13px;margin:18px 0}
+.nasa-gallery-error{color:#ffb8a9}
+.nasa-spinner{animation:nasa-spin 1s linear infinite}
+@keyframes nasa-spin{to{transform:rotate(360deg)}}
+.nasa-image-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.nasa-image-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:rgba(13,23,38,.72)}
+.nasa-image-preview{position:relative;display:block;aspect-ratio:16/10;background:#050a12;overflow:hidden}
+.nasa-image-preview img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.nasa-image-preview:hover img{transform:scale(1.035)}
+.nasa-image-preview>span{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:7px;background:rgba(3,8,15,.82);color:#e9f3ff;font:9px 'DM Mono',monospace;letter-spacing:.6px}
+.nasa-image-copy{padding:14px}
+.nasa-image-copy h3{font:600 14px/1.4 Manrope,sans-serif;margin:0 0 8px;color:#edf3fc}
+.nasa-image-copy>p{font-size:9px;line-height:1.6;letter-spacing:.2px;margin:0 0 10px}
+.nasa-image-copy>a{display:inline-flex;align-items:center;gap:5px;color:#a9d6ff;font-size:11px}
+.nasa-gallery-footnote{margin:20px 0 0;color:#8293a9;font-size:11px;line-height:1.7;max-width:900px}
+@media(max-width:850px){.nasa-image-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.nasa-gallery{width:calc(100% - 36px);padding:54px 0}.nasa-gallery-heading h2{font-size:27px}.nasa-search-form{gap:8px;padding-left:11px}.nasa-search-form button{padding:10px 11px;font-size:11px}.nasa-image-grid{grid-template-columns:1fr}.nasa-image-preview{aspect-ratio:16/9}.nasa-presets{gap:6px}}
