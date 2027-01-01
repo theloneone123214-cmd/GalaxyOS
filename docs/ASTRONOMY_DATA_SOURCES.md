@@ -115,3 +115,19 @@ Overview: https://virtualadin.cds.unistra.fr/
 - SIMBAD: https://simbad.cds.unistra.fr/simbad/
 - NASA/IPAC NED API: https://ned.ipac.caltech.edu/Documents/Guides/Interface
 - Aladin Lite: https://cds-astro.github.io/aladin-lite/
+
+
+## Implemented NASA image gallery (OrbitAtlas)
+
+The Deep Space page now includes a client-side search against the NASA Image and Video Library endpoint, `https://images-api.nasa.gov/search`, restricted to image media. It requests 12 results per page and uses the archive's result metadata and preview links. The UI supports suggested object searches, paginated loading, expandable metadata, and an in-page image viewer.
+
+Implementation safeguards:
+- Each card preserves the archive title, NASA ID, available centre/creator/date/keywords and description.
+- The viewer links back to the NASA detail record; the app does not claim the archive result is a confirmed image of the similarly named catalogue object.
+- Search results may include mission hardware, visualisations or third-party content. Users must inspect the original archive record and its credit/rights notes.
+- Fields such as instrument, observation programme and filter are not assumed to exist in every search record. They must only be displayed when supplied by a specific source record.
+- Preview links are convenience renditions, not scientific source data. Do not use them to infer physical 3D structure or measured coordinates.
+- Pagination is incremental and intended to avoid loading a large archive response at once. A failed later-page request should leave already loaded results visible.
+- The viewer supports Escape-key dismissal and a visible close control.
+
+This is a live public archive integration, but successful TypeScript/build checks do not verify external API availability, image hotlink behaviour, content correctness or Android browser interaction. Those still require runtime/device testing.
