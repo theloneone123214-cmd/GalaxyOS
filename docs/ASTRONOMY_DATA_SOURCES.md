@@ -131,3 +131,14 @@ Implementation safeguards:
 - The viewer supports Escape-key dismissal and a visible close control.
 
 This is a live public archive integration, but successful TypeScript/build checks do not verify external API availability, image hotlink behaviour, content correctness or Android browser interaction. Those still require runtime/device testing.
+
+
+## Implemented ESA Gaia DR4 stellar sample (OrbitAtlas)
+
+The Deep Space page now queries the ESA Gaia DR4 TAP service for a bounded sample of up to 60 nearby stellar sources from `gaiadr4.gaia_source`. The ADQL query selects source identifiers/designations, ICRS right ascension and declination, parallax and its uncertainty/significance, proper motion, G-band magnitude and reference epoch. It filters to parallax >= 50 mas, parallax_over_error >= 10, a false unreliable_astrometry flag and non-null G magnitude, then orders by parallax descending.
+
+The interface calculates a simple distance estimate of 1,000/parallax mas in parsecs and displays the value alongside the raw astrometric measurements. This inverse-parallax estimate is suitable only as a transparent approximation for the selected high signal-to-noise subset; it is not a Bayesian distance posterior. It is not used to place stars in the 3D scene. Proper motion, radial velocity, covariance, reference epoch propagation and parallax systematics must be handled before a scientifically defensible shared-epoch spatial layer can be built.
+
+Gaia DR4's main `gaia_source` table is a consolidated high-quality subset. Its parameters may be selected from different processing modules, so it is not necessarily a homogeneous single-pipeline catalogue. Check the DR4 known-issues list and source-level provenance before high-precision scientific use. The query is deliberately capped and loads only a small sample for mobile performance.
+
+Runtime caveat: the code's automated build verifies compilation only. The live ESA TAP endpoint, JSON response format, CORS policy and Android image/browser behaviour still require runtime testing.
