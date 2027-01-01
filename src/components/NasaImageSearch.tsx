@@ -88,7 +88,19 @@ export default function NasaImageSearch() {
       {!searched && <p className="nasa-gallery-status">Choose a suggested search or search for any astronomical subject.</p>}
       {items.length>0 && <div className="nasa-image-grid">{items.map(item=><article className="nasa-image-card" key={item.nasa_id}>
         <a className="nasa-image-preview" href={item.nasa_url} target="_blank" rel="noreferrer" aria-label={`Open NASA archive record: ${item.title}`}><img src={item.preview} alt={item.title} loading="lazy"/><span>OPEN ARCHIVE <ArrowUpRight size={13}/></span></a>
-        <div className="nasa-image-copy"><h3>{item.title}</h3><p>{[item.center,item.photographer,item.date_created?.slice(0,10)].filter(Boolean).join(" · ") || "Creator details not supplied in this record"}</p><a href={item.nasa_url} target="_blank" rel="noreferrer">NASA archive record <ArrowUpRight size={13}/></a></div>
+        <div className="nasa-image-copy"><h3>{item.title}</h3><p>{[item.center,item.photographer ?? item.secondary_creator,item.date_created?.slice(0,10)].filter(Boolean).join(" · ") || "Creator details not supplied in this record"}</p><a href={item.nasa_url} target="_blank" rel="noreferrer">NASA archive record <ArrowUpRight size={13}/></a>
+        <details className="nasa-image-details"><summary>IMAGE DETAILS</summary>
+          <dl>
+            <div><dt>NASA ID</dt><dd>{item.nasa_id}</dd></div>
+            {item.center && <div><dt>Centre</dt><dd>{item.center}</dd></div>}
+            {item.photographer && <div><dt>Creator</dt><dd>{item.photographer}</dd></div>}
+            {item.secondary_creator && <div><dt>Additional credit</dt><dd>{item.secondary_creator}</dd></div>}
+            {item.date_created && <div><dt>Archive date</dt><dd>{item.date_created.slice(0,10)}</dd></div>}
+            {item.keywords?.length ? <div><dt>Keywords</dt><dd>{item.keywords.slice(0,10).join(" · ")}</dd></div> : null}
+          </dl>
+          {item.description && <p className="nasa-image-description">{item.description}</p>}
+        </details>
+      </div>
       </article>)}</div>}
       <p className="nasa-gallery-footnote">Archive search results are not automatically verified matches for the selected catalogue object. Open each record to inspect its full description, creator, mission and usage notes. Some archive records may include third-party material; follow the credit and rights information on the source record.</p>
     </section>
