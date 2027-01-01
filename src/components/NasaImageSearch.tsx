@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { ArrowUpRight, Image as ImageIcon, LoaderCircle, Search } from "lucide-react";
 
 type NasaItem = {
@@ -27,6 +27,15 @@ export default function NasaImageSearch() {
   const [page, setPage] = useState(1);
   const [totalHits, setTotalHits] = useState(0);
   const [selectedItem, setSelectedItem] = useState<NasaItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedItem) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedItem(null);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedItem]);
 
   async function search(term: string, requestedPage = 1) {
     const clean = term.trim();
@@ -117,7 +126,7 @@ export default function NasaImageSearch() {
       {items.length>0 && items.length < totalHits && <div className="nasa-load-more-wrap"><button type="button" className="nasa-load-more" disabled={loading} onClick={()=>void search(query,page+1)}>{loading ? "Loading…" : "Load more archive images"}</button></div>}
       {selectedItem && <div className="nasa-viewer-backdrop" role="presentation" onClick={()=>setSelectedItem(null)}>
         <section className="nasa-viewer" role="dialog" aria-modal="true" aria-labelledby="nasa-viewer-title" onClick={event=>event.stopPropagation()}>
-          <button type="button" className="nasa-viewer-close" onClick={()=>setSelectedItem(null)} aria-label="Close image viewer">×</button>
+          <button type="button" className="nasa-viewer-close" onClick={()=>setSelectedItem(null)} aria-label="Close image viewer" autoFocus>×</button>
           <img className="nasa-viewer-image" src={selectedItem.preview} alt={selectedItem.title}/>
           <div className="nasa-viewer-copy"><label>NASA IMAGE ARCHIVE</label><h3 id="nasa-viewer-title">{selectedItem.title}</h3><p>{selectedItem.description || "The archive record does not include a description."}</p><small>{[selectedItem.center,selectedItem.photographer ?? selectedItem.secondary_creator,selectedItem.date_created?.slice(0,10)].filter(Boolean).join(" · ") || "Creator details not supplied"}</small><a href={selectedItem.nasa_url} target="_blank" rel="noreferrer">Open original NASA record <ArrowUpRight size={14}/></a></div>
         </section>
