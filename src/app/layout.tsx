@@ -3,10 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "OrbitAtlas — Explore beyond what you know",
+    default: "OrbitAtlas — Enter the Living Universe",
     template: "%s | OrbitAtlas",
   },
-  description: "Explore planets, stars, galaxies, space missions and the science of our universe through interactive astronomy guides and lessons.",
+  description: "Step into an immersive 3D universe. Travel through the Solar System, explore planets and moons, and discover the cosmos.",
   applicationName: "OrbitAtlas",
   keywords: ["astronomy", "space", "Solar System", "planets", "galaxies", "space missions", "astronomy learning"],
   authors: [{ name: "OrbitAtlas" }],
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "OrbitAtlas",
-    title: "OrbitAtlas — Explore beyond what you know",
-    description: "An interactive guide to the Solar System, deep space, missions and astronomy.",
+    title: "OrbitAtlas — Enter the Living Universe",
+    description: "An immersive 3D journey through the Solar System and beyond.",
   },
   twitter: {
     card: "summary_large_image",
