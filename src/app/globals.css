@@ -881,3 +881,38 @@
 .exo-api-link{display:inline-flex;align-items:center;gap:5px;margin-top:12px;color:#9dcfff;font-size:11px}
 @media(max-width:900px){.exo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.exo-explorer{width:calc(100% - 36px);padding:54px 0}.exo-heading h2{font-size:27px}.exo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.exo-card{padding:11px}.exo-card b{font-size:12px}.exo-profile{grid-template-columns:1fr;gap:16px;padding:15px}.exo-profile dl{gap:11px}}
+
+
+/* ESA Gaia DR4 nearby stellar sample */
+.gaia-explorer{width:min(1160px,calc(100% - 64px));margin:0 auto;padding:76px 0 82px;border-top:1px solid var(--line)}
+.gaia-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px}
+.gaia-heading label,.gaia-profile>div>label{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#8fa6c1}
+.gaia-heading h2{font:700 clamp(26px,4vw,38px)/1.12 Manrope,sans-serif;margin:10px 0}
+.gaia-heading p{color:var(--muted);margin:0;max-width:650px}
+.gaia-heading>span{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;color:var(--blue)}
+.gaia-note{padding:13px 15px;border:1px solid rgba(142,200,255,.16);border-radius:10px;background:rgba(13,23,38,.55);color:#9aacc1;font-size:11px;line-height:1.65}
+.gaia-search{display:flex;align-items:center;gap:10px;margin:18px 0 12px;padding:12px 14px;border:1px solid rgba(167,190,221,.22);border-radius:11px;background:rgba(13,23,38,.82);color:#9fb2c9}
+.gaia-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:13px 'DM Sans',sans-serif}
+.gaia-search input::placeholder{color:#71839a}
+.gaia-status{display:flex;align-items:center;gap:8px;margin:18px 0;color:#9fb2c9;font-size:12px}
+.gaia-error{color:#ffb8a9}
+.gaia-count{font:10px 'DM Mono',monospace;color:#91a5bd;margin:16px 0 10px}
+.gaia-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.gaia-card{min-width:0;text-align:left;display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(13,23,38,.7);color:var(--text);cursor:pointer}
+.gaia-card:hover,.gaia-card.active{border-color:rgba(142,200,255,.62);background:rgba(75,130,190,.13)}
+.gaia-card small{font:9px/1.5 'DM Mono',monospace;color:#8fa6c1;letter-spacing:.3px}
+.gaia-card b{font:600 13px/1.4 Manrope,sans-serif;overflow-wrap:anywhere}
+.gaia-card span,.gaia-card i{font-size:10px;line-height:1.5;color:#a7b7ca;font-style:normal}
+.gaia-card:focus-visible{outline:2px solid #8ec8ff;outline-offset:3px}
+.gaia-profile{display:grid;grid-template-columns:1fr 1.4fr;gap:24px;margin-top:20px;padding:20px;border:1px solid rgba(142,200,255,.25);border-radius:14px;background:rgba(13,23,38,.7)}
+.gaia-profile h3{font:700 20px/1.3 Manrope,sans-serif;margin:8px 0}
+.gaia-profile p{color:#aebdd0;font-size:11px;line-height:1.7;margin:0;overflow-wrap:anywhere}
+.gaia-profile dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0}
+.gaia-profile dl>div{min-width:0}
+.gaia-profile dt{font:9px 'DM Mono',monospace;color:#8293a9;text-transform:uppercase}
+.gaia-profile dd{margin:5px 0 0;color:#dbe8f7;font-size:11px;overflow-wrap:anywhere}
+.gaia-profile>a{grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;color:#a9d6ff;font-size:11px}
+.gaia-footnote{margin:18px 0 0;color:#8293a9;font-size:11px;line-height:1.7;max-width:980px}
+.gaia-source-link{display:inline-flex;align-items:center;gap:5px;margin-top:12px;color:#9dcfff;font-size:11px}
+@media(max-width:900px){.gaia-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.gaia-explorer{width:calc(100% - 36px);padding:54px 0}.gaia-heading h2{font-size:27px}.gaia-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gaia-card{padding:11px}.gaia-card b{font-size:11px}.gaia-profile{grid-template-columns:1fr;gap:16px;padding:15px}.gaia-profile dl{gap:11px}}
