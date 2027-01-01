@@ -7,7 +7,7 @@ import * as THREE from "three";
 
 export type CosmicBody = {
   id: string; name: string; kind: string; distance: number; radius: number;
-  color: string; speed: number; eccentricity: number; description: string; facts: [string, string][];
+  color: string; speed: number; eccentricity?: number; description: string; facts: [string, string][];
   moons?: { name: string; radius: number; distance: number; speed: number; color: string }[];
   ring?: boolean;
 };
@@ -57,7 +57,7 @@ function OrbitalBody({body, selected, onSelect, speed}:{body:CosmicBody;selected
     <group ref={bodyPosition} name={body.id}>
       <mesh ref={spin} onClick={e=>{e.stopPropagation();onSelect(body.id);}}>
         <sphereGeometry args={[body.radius,40,40]}/>
-        <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected?.12:0}/>
+        <meshStandardMaterial color={body.color} roughness={.86} metalness={.02} emissive={selected?body.color:"#000000"} emissiveIntensity={selected ? .12 : 0}/>
       </mesh>
       {body.ring&&<mesh rotation={[Math.PI/2.35,.12,0]}><ringGeometry args={[body.radius*1.28,body.radius*2.05,64]}/><meshStandardMaterial color="#c8b58e" transparent opacity={.72} side={THREE.DoubleSide}/></mesh>}
       {body.moons?.map((moon,index)=><Moon key={moon.name} moon={moon} index={index} speed={speed} onSelect={()=>onSelect(`${body.id}:${moon.name}`)}/>)}
