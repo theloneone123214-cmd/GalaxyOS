@@ -26,6 +26,7 @@ export default function NasaImageSearch() {
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [totalHits, setTotalHits] = useState(0);
+  const [selectedItem, setSelectedItem] = useState<NasaItem | null>(null);
 
   async function search(term: string, requestedPage = 1) {
     const clean = term.trim();
@@ -69,7 +70,7 @@ export default function NasaImageSearch() {
       setTotalHits(Number(payload.collection?.metadata?.total_hits ?? 0));
       if (!records.length && requestedPage === 1) setError("No previewable images were returned for this search. Try a broader object name.");
     } catch (cause) {
-      setItems([]);
+      if (requestedPage === 1) setItems([]);
       setError(cause instanceof Error ? cause.message : "Unable to reach NASA's image service.");
     } finally {
       setLoading(false);
@@ -98,7 +99,7 @@ export default function NasaImageSearch() {
       {!searched && <p className="nasa-gallery-status">Choose a suggested search or search for any astronomical subject.</p>}
       {items.length>0 && <p className="nasa-gallery-count" aria-live="polite">Showing {items.length}{totalHits ? " of " + totalHits.toLocaleString() : ""} archive images</p>}
       {items.length>0 && <div className="nasa-image-grid">{items.map(item=><article className="nasa-image-card" key={item.nasa_id}>
-        <a className="nasa-image-preview" href={item.nasa_url} target="_blank" rel="noreferrer" aria-label={`Open NASA archive record: ${item.title}`}><img src={item.preview} alt={item.title} loading="lazy"/><span>OPEN ARCHIVE <ArrowUpRight size={13}/></span></a>
+        <button type="button" className="nasa-image-preview nasa-image-open" onClick={()=>setSelectedItem(item)} aria-label={`View image: ${item.title}`}><img src={item.preview} alt={item.title} loading="lazy"/><span>VIEW IMAGE <ImageIcon size={13}/></span></button>
         <div className="nasa-image-copy"><h3>{item.title}</h3><p>{[item.center,item.photographer ?? item.secondary_creator,item.date_created?.slice(0,10)].filter(Boolean).join(" · ") || "Creator details not supplied in this record"}</p><a href={item.nasa_url} target="_blank" rel="noreferrer">NASA archive record <ArrowUpRight size={13}/></a>
         <details className="nasa-image-details"><summary>IMAGE DETAILS</summary>
           <dl>
@@ -114,6 +115,13 @@ export default function NasaImageSearch() {
       </div>
       </article>)}</div>}
       {items.length>0 && items.length < totalHits && <div className="nasa-load-more-wrap"><button type="button" className="nasa-load-more" disabled={loading} onClick={()=>void search(query,page+1)}>{loading ? "Loading…" : "Load more archive images"}</button></div>}
+      {selectedItem && <div className="nasa-viewer-backdrop" role="presentation" onClick={()=>setSelectedItem(null)}>
+        <section className="nasa-viewer" role="dialog" aria-modal="true" aria-labelledby="nasa-viewer-title" onClick={event=>event.stopPropagation()}>
+          <button type="button" className="nasa-viewer-close" onClick={()=>setSelectedItem(null)} aria-label="Close image viewer">×</button>
+          <img className="nasa-viewer-image" src={selectedItem.preview} alt={selectedItem.title}/>
+          <div className="nasa-viewer-copy"><label>NASA IMAGE ARCHIVE</label><h3 id="nasa-viewer-title">{selectedItem.title}</h3><p>{selectedItem.description || "The archive record does not include a description."}</p><small>{[selectedItem.center,selectedItem.photographer ?? selectedItem.secondary_creator,selectedItem.date_created?.slice(0,10)].filter(Boolean).join(" · ") || "Creator details not supplied"}</small><a href={selectedItem.nasa_url} target="_blank" rel="noreferrer">Open original NASA record <ArrowUpRight size={14}/></a></div>
+        </section>
+      </div>}
       <p className="nasa-gallery-footnote">Archive search results are not automatically verified matches for the selected catalogue object. Open each record to inspect its full description, creator, mission and usage notes. Some archive records may include third-party material; follow the credit and rights information on the source record.</p>
     </section>
   );
