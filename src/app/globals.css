@@ -770,3 +770,9 @@
 
 
 @media(min-width:851px){.catalogue-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+.catalogue-filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+.catalogue-filter{appearance:none;border:1px solid rgba(167,190,221,.2);border-radius:999px;background:rgba(13,23,38,.72);color:#aebdd0;padding:8px 13px;font:11px 'DM Mono',monospace;letter-spacing:.2px;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.catalogue-filter:hover,.catalogue-filter.active{border-color:rgba(142,200,255,.65);background:rgba(75,130,190,.16);color:#edf3fc}
+.catalogue-filter:focus-visible{outline:2px solid #8ec8ff;outline-offset:3px}
